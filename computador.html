@@ -1690,7 +1690,7 @@ function calc160(){
     const teX=Math.atan(off/fl)*R2D, caX=Math.atan(off/rem)*R2D;
     set(&#x27;s_exact&#x27;,(teR&gt;20||caR&gt;20?&#x27;⚠ Ángulo grande: la regla 1:60 deja de ser fiable y se usa el cálculo exacto. &#x27;:&#x27;&#x27;)+&#x27;Cálculo exacto (trigonometría): error &#x27;+f(teX,1)+&#x27;° + cierre &#x27;+f(caX,1)+&#x27;° = &#x27;+f(teX+caX,1)+&#x27;°. La regla 1:60 es muy buena hasta unos 20°.&#x27;);
   } else {set(&#x27;s_ca&#x27;,&#x27;—&#x27;); set(&#x27;s_total&#x27;,&#x27;—&#x27;); set(&#x27;s_totdir&#x27;,&#x27;&#x27;); set(&#x27;s_newhdg&#x27;,&#x27;—&#x27;); set(&#x27;s_hdgnote&#x27;,&#x27;Falta la distancia restante&#x27;); set(&#x27;s_exact&#x27;,&#x27;Pon la distancia restante para saber cuánto girar para ir directo al destino.&#x27;);}
-  draw160({fl,rem:ok(rem)&amp;&amp;rem&gt;0?rem:NaN,off,te,ca,tot,side});
+  draw160({fl,rem:ok(rem)&amp;&amp;rem&gt;0?rem:NaN,off,te,ca,tot,side,h:ok(h)?norm(h):NaN,nh:ok(h)&amp;&amp;ok(tot)?norm(h+sgn*tot):NaN});
 }
 function draw160(v){
   const svg=$(&#x27;s_svg&#x27;);
@@ -1706,15 +1706,32 @@ function draw160(v){
   const F=x=&gt;x.toFixed(1);
   const arc=(c,r,a1,a2,col)=&gt;{const p1=[c[0]+r*Math.cos(a1),c[1]+r*Math.sin(a1)],p2=[c[0]+r*Math.cos(a2),c[1]+r*Math.sin(a2)];
     let d=a2-a1; while(d&gt;Math.PI)d-=2*Math.PI; while(d&lt;-Math.PI)d+=2*Math.PI;
-    return `&lt;path d=&quot;M${F(p1[0])},${F(p1[1])} A${r},${r} 0 0 ${d&gt;0?1:0} ${F(p2[0])},${F(p2[1])}&quot; fill=&quot;none&quot; stroke=&quot;${col}&quot; stroke-width=&quot;2.4&quot;/&gt;`;};
+    return `&lt;path d=&quot;M${F(p1[0])},${F(p1[1])} A${r},${r} 0 0 ${d&gt;0?1:0} ${F(p2[0])},${F(p2[1])}&quot; fill=&quot;none&quot; stroke=&quot;${col}&quot; stroke-width=&quot;1.6&quot;/&gt;`;};
   const txt=(x,y,t,col,anc,sz)=&gt;`&lt;text x=&quot;${F(x)}&quot; y=&quot;${F(y)}&quot; text-anchor=&quot;${anc||&#x27;middle&#x27;}&quot; font-size=&quot;${sz||11}&quot; font-weight=&quot;700&quot; fill=&quot;${col}&quot; stroke=&quot;var(--card)&quot; stroke-width=&quot;3&quot; paint-order=&quot;stroke&quot;&gt;${t}&lt;/text&gt;`;
-  const flecha=(p,q,col)=&gt;{const a=ang(p,q),h=9,e=[q[0]-Math.cos(a)*7,q[1]-Math.sin(a)*7];
-    return `&lt;line x1=&quot;${F(p[0])}&quot; y1=&quot;${F(p[1])}&quot; x2=&quot;${F(e[0]-Math.cos(a)*5)}&quot; y2=&quot;${F(e[1]-Math.sin(a)*5)}&quot; stroke=&quot;${col}&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot;/&gt;`+
+  const flecha=(p,q,col)=&gt;{const a=ang(p,q),h=7,e=[q[0]-Math.cos(a)*7,q[1]-Math.sin(a)*7];
+    return `&lt;line x1=&quot;${F(p[0])}&quot; y1=&quot;${F(p[1])}&quot; x2=&quot;${F(e[0]-Math.cos(a)*5)}&quot; y2=&quot;${F(e[1]-Math.sin(a)*5)}&quot; stroke=&quot;${col}&quot; stroke-width=&quot;1.4&quot; stroke-linecap=&quot;round&quot;/&gt;`+
       `&lt;path d=&quot;M${F(e[0])},${F(e[1])} L${F(e[0]-h*Math.cos(a-0.38))},${F(e[1]-h*Math.sin(a-0.38))} L${F(e[0]-h*Math.cos(a+0.38))},${F(e[1]-h*Math.sin(a+0.38))} Z&quot; fill=&quot;${col}&quot;/&gt;`;};
   const aR=ang(A,P);
   let g=&#x27;&#x27;;
+  // rosa de rumbos bajo el avión (sólo ayuda visual: va debajo de todo y semitransparente)
+  let rosaMarcas=&#x27;&#x27;;
+  if(Number.isFinite(v.h)){
+    const RR=40, rot=aR*R2D+90-v.h; // grados de pantalla = rumbo + rot (0 = arriba)
+    const pr=(r,b)=&gt;{const a=(b+rot-90)*D2R; return [P[0]+r*Math.cos(a),P[1]+r*Math.sin(a)];};
+    let rs=`&lt;g opacity=&quot;.55&quot;&gt;&lt;circle cx=&quot;${F(P[0])}&quot; cy=&quot;${F(P[1])}&quot; r=&quot;${RR}&quot; fill=&quot;var(--field)&quot; fill-opacity=&quot;.35&quot; stroke=&quot;var(--muted)&quot; stroke-width=&quot;.7&quot;/&gt;`;
+    for(let b=0;b&lt;360;b+=10){const L=b%30===0?6:3.5,p1=pr(RR,b),p2=pr(RR-L,b); rs+=`&lt;line x1=&quot;${F(p1[0])}&quot; y1=&quot;${F(p1[1])}&quot; x2=&quot;${F(p2[0])}&quot; y2=&quot;${F(p2[1])}&quot; stroke=&quot;var(--muted)&quot; stroke-width=&quot;${b%30===0?.9:.5}&quot;/&gt;`;}
+    [[0,&#x27;N&#x27;],[30,&#x27;3&#x27;],[60,&#x27;6&#x27;],[90,&#x27;E&#x27;],[120,&#x27;12&#x27;],[150,&#x27;15&#x27;],[180,&#x27;S&#x27;],[210,&#x27;21&#x27;],[240,&#x27;24&#x27;],[270,&#x27;W&#x27;],[300,&#x27;30&#x27;],[330,&#x27;33&#x27;]].forEach(([b,t])=&gt;{const q=pr(RR-12,b);
+      rs+=`&lt;text x=&quot;${F(q[0])}&quot; y=&quot;${F(q[1])}&quot; transform=&quot;rotate(${F(b+rot)} ${F(q[0])} ${F(q[1])})&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot; font-size=&quot;${b%90===0?7.5:6}&quot; font-weight=&quot;${b%90===0?800:600}&quot; fill=&quot;${b===0?&#x27;var(--warn)&#x27;:&#x27;var(--muted)&#x27;}&quot;&gt;${t}&lt;/text&gt;`;});
+    rs+=&#x27;&lt;/g&gt;&#x27;;
+    g=rs+g;
+    // marcas de rumbo actual (rojo) y nuevo rumbo (azul), por fuera de la rosa y por encima
+    const mk=(b,col,t)=&gt;{const p1=pr(RR+1,b),q=pr(RR+17,b),a1=pr(RR+9,b-4),a2=pr(RR+9,b+4);
+      return `&lt;path d=&quot;M${F(p1[0])},${F(p1[1])} L${F(a1[0])},${F(a1[1])} L${F(a2[0])},${F(a2[1])} Z&quot; fill=&quot;${col}&quot;/&gt;`+
+        `&lt;text x=&quot;${F(q[0])}&quot; y=&quot;${F(q[1]+3.5)}&quot; text-anchor=&quot;middle&quot; font-size=&quot;10&quot; font-weight=&quot;800&quot; fill=&quot;${col}&quot; stroke=&quot;var(--card)&quot; stroke-width=&quot;3&quot; paint-order=&quot;stroke&quot;&gt;${t}&lt;/text&gt;`;};
+    rosaMarcas=mk(v.h,&#x27;var(--warn)&#x27;,hdg(v.h))+(hayRem&amp;&amp;Number.isFinite(v.nh)?mk(v.nh,&#x27;var(--accent)&#x27;,hdg(v.nh)):&#x27;&#x27;);
+  }
   // ruta prevista y distancias (al otro lado de la desviación)
-  g+=`&lt;line x1=&quot;${A[0]}&quot; y1=&quot;${y0}&quot; x2=&quot;${B[0]}&quot; y2=&quot;${y0}&quot; stroke=&quot;var(--muted)&quot; stroke-width=&quot;1.6&quot; stroke-dasharray=&quot;6 5&quot;/&gt;`;
+  g+=`&lt;line x1=&quot;${A[0]}&quot; y1=&quot;${y0}&quot; x2=&quot;${B[0]}&quot; y2=&quot;${y0}&quot; stroke=&quot;var(--muted)&quot; stroke-width=&quot;1.1&quot; stroke-dasharray=&quot;6 5&quot;/&gt;`;
   g+=`&lt;line x1=&quot;${F(P[0])}&quot; y1=&quot;${y0-6}&quot; x2=&quot;${F(P[0])}&quot; y2=&quot;${y0+6}&quot; stroke=&quot;var(--muted)&quot; stroke-width=&quot;1.6&quot;/&gt;`;
   const yl=y0-sg*11+4, dPB=Math.hypot(B[0]-P[0],B[1]-P[1]);
   g+=txt((A[0]+P[0])/2,yl,&#x27;Recorrido &#x27;+fu(&#x27;dist&#x27;,v.fl,0),&#x27;var(--muted)&#x27;);
@@ -1737,6 +1754,7 @@ function draw160(v){
   g+=`&lt;circle cx=&quot;${A[0]}&quot; cy=&quot;${y0}&quot; r=&quot;5&quot; fill=&quot;var(--ink)&quot;/&gt;`;
   g+=`&lt;circle cx=&quot;${B[0]}&quot; cy=&quot;${y0}&quot; r=&quot;6.5&quot; fill=&quot;var(--card)&quot; stroke=&quot;var(--gnd)&quot; stroke-width=&quot;2.5&quot;/&gt;&lt;circle cx=&quot;${B[0]}&quot; cy=&quot;${y0}&quot; r=&quot;2&quot; fill=&quot;var(--gnd)&quot;/&gt;`;
   g+=`&lt;g transform=&quot;translate(${F(P[0])} ${F(P[1])}) rotate(${F(aR*R2D+90)}) scale(1.15)&quot;&gt;&lt;path d=&quot;M0,-9 L2.2,-3 L10,1.5 L10,3.5 L2.2,2.5 L1.6,7.5 L4.5,9.5 L4.5,11 L0,10 L-4.5,11 L-4.5,9.5 L-1.6,7.5 L-2.2,2.5 L-10,3.5 L-10,1.5 L-2.2,-3 Z&quot; fill=&quot;var(--warn)&quot; stroke=&quot;var(--card)&quot; stroke-width=&quot;1&quot;/&gt;&lt;/g&gt;`;
+  g+=rosaMarcas;
   // leyenda
   const sd=v.side===&#x27;R&#x27;?&#x27;+&#x27;:&#x27;−&#x27;, sc=v.side===&#x27;R&#x27;?&#x27;−&#x27;:&#x27;+&#x27;;
   const it=[[&#x27;var(--warn)&#x27;,&#x27;Error &#x27;+sd+g160(v.te)+&#x27;°&#x27;]];
