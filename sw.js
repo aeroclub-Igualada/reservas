@@ -6,7 +6,7 @@ const V = 'aeroclub-v14';
 const BASE = ['./', 'index.html', 'logbook.html', 'escuela.html', 'computador.html', 'planificador.html', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
-  // guarda las partes y las herramientas desde el principio, aunque aún no se hayan abierto
+  // guarda las tres partes desde el principio, aunque aún no se hayan abierto
   e.waitUntil(caches.open(V).then(c => Promise.all(BASE.map(u => c.add(u).catch(() => {})))));
 });
 self.addEventListener('activate', e => e.waitUntil(

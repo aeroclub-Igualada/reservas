@@ -147,7 +147,7 @@ tr.off td{opacity:.5;text-decoration:line-through}
 .pick:disabled{cursor:default;opacity:.6}
 .pick i{font-style:normal;font-size:.66rem;font-weight:600;margin-top:3px}
 textarea{min-height:70px}
-.parte+.parte.herr{padding-top:0}.parte.herr button{display:flex;align-items:center;justify-content:center;gap:6px}.parte.herr button svg{width:16px;height:16px;flex:none}</style>
+.parte{flex-wrap:wrap;row-gap:8px}.parte button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;white-space:nowrap}@media(max-width:480px){.parte button{gap:5px;padding-left:4px;padding-right:4px}}.parte button svg{width:16px;height:16px;flex:none}.parte .brk{flex-basis:100%;height:0;margin:0;padding:0;border:0}@media(min-width:760px){.parte .brk{display:none}}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -517,14 +517,16 @@ function vLogin(){
    <p class="sm">Si es tu primera vez, el administrador te habrá enviado un correo para crear tu contraseña. Mira también en la carpeta de spam.</p></form>
    <p class="sm" style="text-align:center">Tus datos se usan solo para gestionar la flota del club.</p></div>`;
 }
-/*HERR-v1*/
+/*HERR-v2*/
 const herrOk=k=>isAdmin()||(me()&&me()[k]!==false);
-function herrBar(){const b=[herrOk('planificador')?'<button data-act="ir-plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Planificador</button>':'',herrOk('computador')?'<button data-act="ir-comp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v4.5"/></svg>Computador</button>':''].join('');return b?'<div class="parte herr">'+b+'</div>':''}
+function herrBtns(){return (herrOk('planificador')?'<button data-act="ir-plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Planificador</button>':'')+(herrOk('computador')?'<button data-act="ir-comp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v4.5"/></svg>Computador</button>':'')}
+function herrIn(){const b=herrBtns();return b?'<i class="brk"></i>'+b:''}
+function herrBar(){const b=herrBtns();return b?'<div class="parte">'+b+'</div>':''}
 function top(){
   return `<div class="top"><b><img src="${LOGO}" alt="" class="logo-top">Aeroclub · Reservas</b><div class="r">
   ${isAdmin()?`<button class="pill ${S.modo==='socio'?'on':''}" data-act="modo" data-v="socio">Socio</button><button class="pill ${S.modo==='admin'?'on':''}" data-act="modo" data-v="admin">Administrador</button>`:''}
   <button class="pill" data-act="logout">${esc(me().nombre.split(' ')[0])} · salir</button></div></div>
-  <div class="parte"><button data-act="ir-logbook">Mi logbook</button><button class="on">${verEscuela()?'Reservas':'Reservas del club'}</button>${verEscuela()?'<button data-act="ir-escuela">Escuela</button>':''}</div>${herrBar()}
+  <div class="parte"><button data-act="ir-logbook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4.2 7.5 4 12 6c4.5-2 7.5-1.8 10-.5V19c-2.5-1.3-5.5-1.5-10 .5-4.5-2-7.5-1.8-10-.5z"/><path d="M12 6v13.5"/></svg>Mi logbook</button><button class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>${verEscuela()?'Reservas':'Reservas del club'}</button>${verEscuela()?'<button data-act="ir-escuela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/></svg>Escuela</button>':''}${herrIn()}</div>
 `;
 }
 function nav(){
@@ -935,6 +937,7 @@ function aSocios(){
     const baja=sel.activo===false,misAv=avionesPara(sel.id);
     h+=`<div class="card" id="ficha-sel" style="display:grid;gap:8px"><div class="row"><h3>${esc(sel.nombre)} ${baja?'<span class="chip bad">De baja</span>':''}</h3><span class="sm" style="text-align:right">${saldosDe(sel.id).map(x=>`${x.a.matricula} <b class="${x.s<0?'neg':''}" style="font:700 1.15rem var(--f-disp);color:${x.s<0?'':'var(--ink)'}">${fmtMin(x.s)}</b>`).join('<br>')}</span></div>
     <div class="chips"><button class="${sel.rol==='admin'?'on':''}" data-act="tog-admin" data-id="${sel.id}">Administrador</button><button class="${sel.sp?'on':''}" data-act="tog-sp" data-id="${sel.id}">Safety pilot</button></div>
+    ${baja?'':accesoFicha(sel)}
     <span class="lbl">Aviones que puede reservar y volar</span>
     <div class="chips">${avionesActivos().map(a=>`<button class="${misAv.some(x=>x.id===a.id)?'on':''}" data-act="tog-av" data-id="${sel.id}" data-a="${a.id}">${misAv.some(x=>x.id===a.id)?'✓ ':''}${a.matricula}</button>`).join('')}</div>
     <span class="sm">Solo verá estos aviones en Reservar y en Volar. Cada avión lleva sus propias horas.</span>
@@ -948,7 +951,6 @@ function aSocios(){
     ${baja?'':sel.rol==='admin'?'':`<span class="lbl">Aviones del club</span>${sel.reservas!==false
       ?`<button class="btn ghost" data-act="tog-reservas" data-id="${sel.id}">${S.confirm==='r'+sel.id?'Pulsa otra vez para confirmar':'Quitar acceso a los aviones del club'}</button><span class="sm">Para quien deja de volar los aviones del club (por ejemplo, porque se ha comprado el suyo). Ya no verá Reservar ni Volar y se cancelan sus reservas futuras. Sigue siendo socio y sigue usando su logbook.</span>`
       :`<div class="msg info">Solo logbook: no tiene acceso a los aviones del club.</div><button class="btn ghost" data-act="tog-reservas" data-id="${sel.id}">Devolver acceso a los aviones del club</button>`}`}
-    ${baja||sel.rol==='admin'?'':`<span class="lbl">Herramientas de vuelo</span><div class="chips"><button class="${sel.planificador!==false?'on':''}" data-act="tog-herr" data-k="planificador" data-id="${sel.id}">${sel.planificador!==false?'✓ ':''}Planificador</button><button class="${sel.computador!==false?'on':''}" data-act="tog-herr" data-k="computador" data-id="${sel.id}">${sel.computador!==false?'✓ ':''}Computador</button></div><span class="sm">Toca para dar o quitar el acceso. Los administradores los ven siempre.</span>`}
     ${baja?'':`<button class="btn sm ghost" data-act="reinvitar" data-id="${sel.id}">Reenviar invitación (correo para crear contraseña)</button>`}
     <span class="lbl">Baja del club</span>
     ${baja?`<div class="msg info">De baja del club: no puede entrar en la app. Sus vuelos, saldo, movimientos y su logbook personal se conservan.</div><button class="btn ghost" data-act="ver-logbook-baja" data-id="${sel.id}">Ver y descargar su logbook (PDF o Excel)</button><button class="btn ghost" data-act="reactivar-piloto" data-id="${sel.id}">Dar de alta de nuevo</button>`:sel.id===S.user?'<span class="sm">No puedes darte de baja a ti mismo.</span>':`<button class="btn danger" data-act="baja-piloto" data-id="${sel.id}">${S.confirm==='u'+sel.id?'Pulsa otra vez para confirmar la baja del club':'Dar de baja del club'}</button><span class="sm">Para quien deja de ser socio. Pierde el acceso a toda la app (reservas y logbook) y se cancelan sus reservas futuras. Sus datos se conservan: si lo pide, puedes descargarle su logbook en PDF.</span>`}</div>`;
@@ -986,10 +988,12 @@ function aAviones(){
    ${conHist?'<span class="sm">Al eliminarlo desaparece de las reservas y de «Volar», pero sus vuelos siguen en el logbook y en las descargas.</span>':''}`}</div>`}).join('');
   return h+`<p class="sm">Al bloquear o dar de baja un avión, sus reservas afectadas se cancelan y (en la app real) se avisa por correo a los pilotos.</p>`;
 }
+function accesoFicha(u){const adm=u.rol==='admin',on=k=>adm||u[k]!==false,esc=u.alumno?'Alumno':u.instructor?'Instructor':adm?'Sí':'No',herr=(k,t)=>adm?`<button class="on" disabled>✓ ${t}</button>`:`<button class="${on(k)?'on':''}" data-act="tog-herr" data-k="${k}" data-id="${u.id}">${on(k)?'✓ ':''}${t}</button>`,res=adm?'<button class="on" disabled>✓ Reservas</button>':`<button class="${u.reservas!==false?'on':''}" data-act="tog-reservas" data-id="${u.id}">${S.confirm==='r'+u.id?'Pulsa otra vez para quitar Reservas':(u.reservas!==false?'✓ ':'')+'Reservas'}</button>`;
+  return `<span class="lbl">Acceso a la app</span><div class="chips"><button class="on" disabled>✓ Logbook</button>${res}<button class="${esc!=='No'?'on':''}" disabled>Escuela: ${esc}</button>${herr('planificador','Planificador')}${herr('computador','Computador')}</div><span class="sm">${adm?'Los administradores tienen acceso a todo.':'Toca Reservas, Planificador o Computador para dar o quitar el acceso. La Escuela (alumnos e instructores) se gestiona desde la Escuela.'}</span>`}
 function modalAlta(){
   const f=S.modal;
   return `<h3>Alta de socio</h3>
-  <div class="field acceso"><label>Acceso a la app</label><div class="chips"><button class="on" disabled>✓ Logbook (todos los socios)</button><button class="${f.reservas!==false?'on':''}" data-act="alta-reservas">${f.reservas!==false?'✓ ':''}Reservas de aviones del club</button><button class="${f.planificador!==false?'on':''}" data-act="alta-herr" data-k="planificador">${f.planificador!==false?'✓ ':''}Planificador de vuelo</button><button class="${f.computador!==false?'on':''}" data-act="alta-herr" data-k="computador">${f.computador!==false?'✓ ':''}Computador de vuelo</button></div><span class="sm">Quita «Reservas» a quien no vuela los aviones del club (avión propio, ya no vuela…): solo verá su logbook. Se puede cambiar cuando quieras desde su ficha.</span></div>
+  <div class="field acceso"><label>Acceso a la app</label><div class="chips"><button class="on" disabled>✓ Logbook</button><button class="${f.reservas!==false?'on':''}" data-act="alta-reservas">${f.reservas!==false?'✓ ':''}Reservas</button><button disabled>Escuela: desde la Escuela</button><button class="${f.planificador!==false?'on':''}" data-act="alta-herr" data-k="planificador">${f.planificador!==false?'✓ ':''}Planificador</button><button class="${f.computador!==false?'on':''}" data-act="alta-herr" data-k="computador">${f.computador!==false?'✓ ':''}Computador</button></div><span class="sm">Toca para activar o desactivar. El Logbook lo tienen todos los socios. Quita «Reservas» a quien no vuela los aviones del club (avión propio, ya no vuela…). Los alumnos y los instructores se gestionan desde la Escuela. Todo se puede cambiar después desde su ficha.</span></div>
   <div class="two"><div class="field"><label>Nombre</label><input data-m="nombre" value="${esc(f.nombre)}"></div><div class="field"><label>Correo</label><input type="email" data-m="email" value="${esc(f.email)}"></div></div>
   <div class="two"><div class="field"><label>Rol</label><select data-m="rol"><option value="socio" ${f.rol==='socio'?'selected':''}>Socio</option><option value="admin" ${f.rol==='admin'?'selected':''}>Administrador</option></select></div>
   <div class="field"><label>Safety pilot</label><select data-m="sp"><option value="">No</option><option value="1" ${f.sp?'selected':''}>Sí, puede ir de safety pilot</option></select></div></div>
