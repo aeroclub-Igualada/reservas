@@ -3,7 +3,7 @@
 // Si la red tarda más de 4 segundos (poca cobertura en el campo) o no hay conexión,
 // usa la última copia guardada en el móvil.
 const V = 'aeroclub-v14';
-const BASE = ['./', 'index.html', 'logbook.html', 'escuela.html', 'computador.html', 'planificador.html', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
+const BASE = ['./', 'index.html', 'logbook.html', 'escuela.html', 'computador.html', 'planificador.html', 'vectores.html', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   // guarda las tres partes desde el principio, aunque aún no se hayan abierto

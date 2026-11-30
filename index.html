@@ -215,7 +215,7 @@ const ICON={perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7
 const FIREBASE_CONFIG={apiKey:"AIzaSyDk3br7XYabu5-SbPgq1IN77vVg-Ji7luo",authDomain:"reservas-aeroclub.firebaseapp.com",projectId:"reservas-aeroclub",storageBucket:"reservas-aeroclub.firebasestorage.app",messagingSenderId:"240046395578",appId:"1:240046395578:web:7f5382ddf1501635683283"};
 const FB_VERSION='10.12.2';
 const COLS=['aviones','reservas','bloqueos','vuelos','bonos','ajustes','historial','calibraciones'];
-const U_PUB=['id','nombre','email','rol','sp','idioma','activo','ultimo_vuelo_ms','reservas','aviones','alumno','instructor','planificador','computador'],U_PRIV=['id','licencia_caduca','medico_caduca','licencia_num'],U_ADM=['id','recencia_meses'];
+const U_PUB=['id','nombre','email','rol','sp','idioma','activo','ultimo_vuelo_ms','reservas','aviones','alumno','instructor','planificador','computador','vectores'],U_PRIV=['id','licencia_caduca','medico_caduca','licencia_num'],U_ADM=['id','recencia_meses'];
 const vacio=()=>({aviones:[],usuarios:[],suelto:[],reservas:[],bloqueos:[],vuelos:[],bonos:[],ajustes:[],historial:[],calibraciones:[],registro:[],estadisticas:[]});
 let DB=vacio();
 const RAW={};let API=null,UNSUB=[],CUENTA=null,PENDIENTES=new Set();
@@ -248,7 +248,7 @@ function save(){
   if(adm){
     diff('usuarios_privado',DB.usuarios.map(u=>pick(u,U_PRIV)),x=>x.id);
     diff('usuarios_admin',DB.usuarios.map(u=>pick(u,U_ADM)),x=>x.id);
-    diff('cuentas',DB.usuarios.filter(u=>u.email).map(u=>({email:u.email.toLowerCase(),usuario_id:u.id,rol:u.rol,activo:u.activo!==false,reservas:u.reservas!==false,escuela:u.alumno?'alumno':undefined,planificador:u.planificador!==false,computador:u.computador!==false})),x=>x.email);
+    diff('cuentas',DB.usuarios.filter(u=>u.email).map(u=>({email:u.email.toLowerCase(),usuario_id:u.id,rol:u.rol,activo:u.activo!==false,reservas:u.reservas!==false,escuela:u.alumno?'alumno':undefined,planificador:u.planificador!==false,computador:u.computador!==false,vectores:u.vectores!==false})),x=>x.email);
   }else{const yo=DB.usuarios.find(u=>u.id===S.user);if(yo)diff('usuarios_privado',[pick(yo,U_PRIV)],x=>x.id)}
   if(!ops.length)return Promise.resolve({ok:true});
   regOps(ops);
@@ -301,7 +301,7 @@ function regDescribir(col,o,n){
     {const c=camb().filter(k=>k!=='ultimo_vuelo_ms');if(!c.length)return null;
      if(cambio('activo'))return ['Pilotos',(n.activo===false?'Baja de ':'Reactivado ')+n.nombre];
      if(cambio('aviones'))return ['Pilotos','Aviones de '+n.nombre+': '+((n.aviones||[]).map(mat).join(', ')||'ninguno')];
-     const t={nombre:'nombre',email:'correo',rol:'rol',sp:'safety pilot',idioma:'idioma',reservas:'acceso a reservas',planificador:'acceso al planificador',computador:'acceso al computador'};
+     const t={nombre:'nombre',email:'correo',rol:'rol',sp:'safety pilot',idioma:'idioma',reservas:'acceso a reservas',planificador:'acceso al planificador',computador:'acceso al computador',vectores:'acceso a vectores'};
      return ['Pilotos','Ficha de '+n.nombre+' modificada: '+c.map(k=>(t[k]||k)+(k==='rol'?' → '+(n.rol==='admin'?'administrador':'socio'):k==='sp'?(n.sp?' sí':' no'):'')).join(', ')]}
   case 'usuarios_privado':
     if(!o||!n)return null;
@@ -519,7 +519,7 @@ function vLogin(){
 }
 /*HERR-v2*/
 const herrOk=k=>isAdmin()||(me()&&me()[k]!==false);
-function herrBtns(){return (herrOk('planificador')?'<button data-act="ir-plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Planificador</button>':'')+(herrOk('computador')?'<button data-act="ir-comp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v4.5"/></svg>Computador</button>':'')}
+function herrBtns(){return (herrOk('planificador')?'<button data-act="ir-plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Planificador</button>':'')+(herrOk('computador')?'<button data-act="ir-comp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v4.5"/></svg>Computador</button>':'')+(herrOk('vectores')?'<button data-act="ir-vect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 18 6"/><path d="M11 6h7v7"/><path d="M4 20h11" opacity=".55"/></svg>Vectores</button>':'')}
 function herrIn(){const b=herrBtns();return b?'<i class="brk"></i>'+b:''}
 function herrBar(){const b=herrBtns();return b?'<div class="parte">'+b+'</div>':''}
 function top(){
@@ -989,11 +989,11 @@ function aAviones(){
   return h+`<p class="sm">Al bloquear o dar de baja un avión, sus reservas afectadas se cancelan y (en la app real) se avisa por correo a los pilotos.</p>`;
 }
 function accesoFicha(u){const adm=u.rol==='admin',on=k=>adm||u[k]!==false,esc=u.alumno?'Alumno':u.instructor?'Instructor':adm?'Sí':'No',herr=(k,t)=>adm?`<button class="on" disabled>✓ ${t}</button>`:`<button class="${on(k)?'on':''}" data-act="tog-herr" data-k="${k}" data-id="${u.id}">${on(k)?'✓ ':''}${t}</button>`,res=adm?'<button class="on" disabled>✓ Reservas</button>':`<button class="${u.reservas!==false?'on':''}" data-act="tog-reservas" data-id="${u.id}">${S.confirm==='r'+u.id?'Pulsa otra vez para quitar Reservas':(u.reservas!==false?'✓ ':'')+'Reservas'}</button>`;
-  return `<span class="lbl">Acceso a la app</span><div class="chips"><button class="on" disabled>✓ Logbook</button>${res}<button class="${esc!=='No'?'on':''}" disabled>Escuela: ${esc}</button>${herr('planificador','Planificador')}${herr('computador','Computador')}</div><span class="sm">${adm?'Los administradores tienen acceso a todo.':'Toca Reservas, Planificador o Computador para dar o quitar el acceso. La Escuela (alumnos e instructores) se gestiona desde la Escuela.'}</span>`}
+  return `<span class="lbl">Acceso a la app</span><div class="chips"><button class="on" disabled>✓ Logbook</button>${res}<button class="${esc!=='No'?'on':''}" disabled>Escuela: ${esc}</button>${herr('planificador','Planificador')}${herr('computador','Computador')}${herr('vectores','Vectores')}</div><span class="sm">${adm?'Los administradores tienen acceso a todo.':'Toca Reservas, Planificador, Computador o Vectores para dar o quitar el acceso. La Escuela (alumnos e instructores) se gestiona desde la Escuela.'}</span>`}
 function modalAlta(){
   const f=S.modal;
   return `<h3>Alta de socio</h3>
-  <div class="field acceso"><label>Acceso a la app</label><div class="chips"><button class="on" disabled>✓ Logbook</button><button class="${f.reservas!==false?'on':''}" data-act="alta-reservas">${f.reservas!==false?'✓ ':''}Reservas</button><button disabled>Escuela: desde la Escuela</button><button class="${f.planificador!==false?'on':''}" data-act="alta-herr" data-k="planificador">${f.planificador!==false?'✓ ':''}Planificador</button><button class="${f.computador!==false?'on':''}" data-act="alta-herr" data-k="computador">${f.computador!==false?'✓ ':''}Computador</button></div><span class="sm">Toca para activar o desactivar. El Logbook lo tienen todos los socios. Quita «Reservas» a quien no vuela los aviones del club (avión propio, ya no vuela…). Los alumnos y los instructores se gestionan desde la Escuela. Todo se puede cambiar después desde su ficha.</span></div>
+  <div class="field acceso"><label>Acceso a la app</label><div class="chips"><button class="on" disabled>✓ Logbook</button><button class="${f.reservas!==false?'on':''}" data-act="alta-reservas">${f.reservas!==false?'✓ ':''}Reservas</button><button disabled>Escuela: desde la Escuela</button><button class="${f.planificador!==false?'on':''}" data-act="alta-herr" data-k="planificador">${f.planificador!==false?'✓ ':''}Planificador</button><button class="${f.computador!==false?'on':''}" data-act="alta-herr" data-k="computador">${f.computador!==false?'✓ ':''}Computador</button><button class="${f.vectores!==false?'on':''}" data-act="alta-herr" data-k="vectores">${f.vectores!==false?'✓ ':''}Vectores</button></div><span class="sm">Toca para activar o desactivar. El Logbook lo tienen todos los socios. Quita «Reservas» a quien no vuela los aviones del club (avión propio, ya no vuela…). Los alumnos y los instructores se gestionan desde la Escuela. Todo se puede cambiar después desde su ficha.</span></div>
   <div class="two"><div class="field"><label>Nombre</label><input data-m="nombre" value="${esc(f.nombre)}"></div><div class="field"><label>Correo</label><input type="email" data-m="email" value="${esc(f.email)}"></div></div>
   <div class="two"><div class="field"><label>Rol</label><select data-m="rol"><option value="socio" ${f.rol==='socio'?'selected':''}>Socio</option><option value="admin" ${f.rol==='admin'?'selected':''}>Administrador</option></select></div>
   <div class="field"><label>Safety pilot</label><select data-m="sp"><option value="">No</option><option value="1" ${f.sp?'selected':''}>Sí, puede ir de safety pilot</option></select></div></div>
@@ -1265,9 +1265,10 @@ wkdia:e=>{if(S.modo==='admin')return;S.day=e.dataset.v;S.rv='dia';S.view='calend
   'ir-logbook':()=>{try{localStorage.setItem('aeroclub_parte_'+(S.email||'').toLowerCase(),'logbook')}catch(e){}location.href='logbook.html'},
   'ir-escuela':()=>{try{localStorage.setItem('aeroclub_parte_'+(S.email||'').toLowerCase(),'escuela')}catch(e){}location.href='escuela.html'},
   'alta-herr':e=>{const k=e.dataset.k;S.modal[k]=S.modal[k]===false;render()},
-  'tog-herr':e=>{const u=U(+e.dataset.id),k=e.dataset.k,n=k==='planificador'?'Planificador':'Computador';u[k]=u[k]===false;save();toast(u[k]?u.nombre+' ya puede usar el '+n+'.':u.nombre+' ya no ve el '+n+'.')},
+  'tog-herr':e=>{const u=U(+e.dataset.id),k=e.dataset.k,n={planificador:'el Planificador',computador:'el Computador',vectores:'Vectores'}[k];u[k]=u[k]===false;save();toast(u[k]?u.nombre+' ya puede usar '+n+'.':u.nombre+' ya no ve '+n+'.')},
   'ir-plan':()=>{location.href='planificador.html'},
   'ir-comp':()=>{location.href='computador.html'},
+  'ir-vect':()=>{location.href='vectores.html'},
   'alta-reservas':()=>{S.modal.reservas=S.modal.reservas===false;if(S.modal.reservas===false){S.modal.bono='';S.modal.sueltos=[];S.modal.sp='';S.modal.rec=''}else{S.modal.avs=avionesActivos().map(a=>a.id);S.modal.bono=''}render()},
   'alta-av':e=>{const id=+e.dataset.id,l=S.modal.avs;const i=l.indexOf(id);if(i>=0){l.splice(i,1);S.modal.sueltos=S.modal.sueltos.filter(x=>x!==id);if(String(S.modal.bono).startsWith(id+':'))S.modal.bono=''}else l.push(id);render()},
   'tog-reservas':e=>{const id=+e.dataset.id,u=U(id);
@@ -1279,7 +1280,7 @@ wkdia:e=>{if(S.modo==='admin')return;S.day=e.dataset.v;S.rv='dia';S.view='calend
   alta:()=>{S.modal={kind:'alta',reservas:true,nombre:'',email:'',rol:'socio',sp:'',sueltos:[],avs:avionesActivos().map(a=>a.id),lic:'',med:'',bono:'',bonoFecha:today(),rec:''};render()},
   'alta-suelto':e=>{const id=+e.dataset.id,l=S.modal.sueltos;const i=l.indexOf(id);if(i>=0)l.splice(i,1);else l.push(id);render()},
   'guardar-alta':()=>{const f=S.modal;if(!f.nombre.trim()||!/^\S+@\S+\.\S+$/.test(f.email.trim()))return toast('Pon nombre y un correo válido.');if(DB.usuarios.some(u=>(u.email||'').toLowerCase()===f.email.trim().toLowerCase()))return toast('Ya hay un socio con ese correo.');
-    const id=nid();DB.usuarios.push({id,nombre:f.nombre.trim(),email:f.email.trim().toLowerCase(),rol:f.rol,sp:!!f.sp,idioma:'ca',reservas:f.reservas!==false,planificador:f.planificador!==false,computador:f.computador!==false,aviones:f.reservas!==false?f.avs.slice():[],licencia_caduca:f.lic||null,medico_caduca:f.med||null,recencia_meses:f.rec?+f.rec:null,activo:true});
+    const id=nid();DB.usuarios.push({id,nombre:f.nombre.trim(),email:f.email.trim().toLowerCase(),rol:f.rol,sp:!!f.sp,idioma:'ca',reservas:f.reservas!==false,planificador:f.planificador!==false,computador:f.computador!==false,vectores:f.vectores!==false,aviones:f.reservas!==false?f.avs.slice():[],licencia_caduca:f.lic||null,medico_caduca:f.med||null,recencia_meses:f.rec?+f.rec:null,activo:true});
     f.sueltos.forEach(a=>DB.suelto.push([id,a]));
     if(f.bono&&f.reservas!==false){const [ba,bh]=String(f.bono).split(':').map(Number),fb=f.bonoFecha||today(),mant=bh===6&&conMant(ba);const b={id:nid(),usuario_id:id,avion_id:ba,minutos:bh*60,fecha:fb,tipo:mant?'mantenimiento':'adicional',nota:(mant?'Paquete mantenimiento ':'Paquete de ')+bh+' h'};if(mant)b.caduca=cadMant(fb);DB.bonos.push(b)}
     S.modal=null;S.sel=id;render();const em=f.email.trim().toLowerCase(),nom=f.nombre.trim();

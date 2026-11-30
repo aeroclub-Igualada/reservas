@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vectores · Aeroclub</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d2236"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AeroClub"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{--bg:#E8F1FB;--surface:#fff;--ink:#14202E;--muted:#4F6378;--line:#C8D9EE;--accent:#1F63B8;--soft:#DCEAFB;
+  --vair:#2b6fd6;--vwind:#e5822a;--vgnd:#1b9a55;--vwarn:#c62d2d;--field:#f6f9fc}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+main{max-width:1060px;margin:0 auto;padding:12px 12px 28px}
+.lay{display:grid;gap:12px;grid-template-areas:"a" "g" "e"}
+.lay>.card{min-width:0}.ca{grid-area:a}.cg{grid-area:g}.ce{grid-area:e}
+@media(min-width:880px){.lay{grid-template-columns:minmax(0,390px) minmax(0,1fr);grid-template-areas:"a g" "e g";align-items:start}.cg{position:sticky;top:64px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+h2{font:700 1.2rem 'Barlow Semi Condensed','Arial Narrow',sans-serif;letter-spacing:.02em;margin:0 0 10px}
+.lbl{display:block;font:600 11px 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.modes button{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:9px 10px;text-align:left;cursor:pointer;font:600 14px/1.2 'IBM Plex Sans',system-ui,sans-serif}
+.modes button small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.modes button.on{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.modes button.on small{color:var(--accent);opacity:.85}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.f{display:block;min-width:0}
+.f>span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-bottom:4px}
+.f>span i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.in{display:flex;align-items:center;background:var(--field);border:1.5px solid var(--line);border-radius:10px}
+.in:focus-within{border-color:var(--accent)}
+.in input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:600 20px 'IBM Plex Mono',ui-monospace,monospace;padding:9px 10px;outline:none}
+.in em{font-style:normal;color:var(--muted);font-size:13px;padding-right:10px;white-space:nowrap}
+.f.out .in{background:transparent;border-style:dashed}
+.f.out input{color:var(--accent)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.msg{margin-top:10px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--vwarn);color:var(--vwarn);font-weight:600}
+.msg:empty{display:none}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.r{border-radius:12px;padding:8px 10px;border:1.5px solid var(--line);background:var(--field);min-width:0}
+.r span{display:block;font-size:12px;color:var(--muted)}
+.r b{display:block;font:700 24px/1.15 'Barlow Semi Condensed','Arial Narrow',sans-serif;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r.k{border-color:var(--accent);background:var(--soft)}
+.r.k b{color:var(--accent)}
+svg#vsvg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+svg#vsvg .drag{cursor:grab}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:13px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.hint{text-align:center;font-size:13px;color:var(--muted);margin:4px 0 0}
+details summary{cursor:pointer;font:700 1.1rem 'Barlow Semi Condensed','Arial Narrow',sans-serif;letter-spacing:.02em;list-style:none;display:flex;align-items:center;gap:8px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:'▸';color:var(--accent);transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+.steps{margin:12px 0 0;padding:0;list-style:none;counter-reset:p;display:grid;gap:10px}
+.steps li{counter-increment:p;position:relative;padding-left:34px}
+.steps li::before{content:counter(p);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font:700 13px/24px 'IBM Plex Sans',sans-serif;text-align:center}
+.steps b{display:block}
+.steps code{display:block;margin-top:4px;padding:7px 10px;border-radius:8px;background:var(--field);border:1px solid var(--line);font:500 13.5px/1.5 'IBM Plex Mono',ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.intro{font-size:14px;color:var(--muted);margin:10px 0 0}
+@media(max-width:480px){.r b{font-size:19px}.r{padding:7px 8px}}
+</style>
+<style>:root{--alogo:url(data:image/png;base64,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)}.atop{position:sticky;top:0;z-index:50;background:var(--apanel,#0d2236);color:#fff;display:flex;align-items:center;gap:8px;  padding:10px 14px;font:15px/1.3 'IBM Plex Sans',system-ui,sans-serif}.atop .lg{width:30px;height:30px;flex:none;background:#fff;-webkit-mask:var(--alogo) center/contain no-repeat;mask:var(--alogo) center/contain no-repeat}.atop b{flex:1;min-width:0;font:700 1.15rem 'Barlow Semi Condensed','Arial Narrow',sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none!important;color:#fff}.atop .pill{flex:none;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:99px;padding:6px 14px;  font:600 .9rem 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;text-transform:none!important;letter-spacing:normal!important;margin:0;min-height:0;width:auto;  display:inline-flex;align-items:center;gap:6px}.atop .pill.sq{padding:6px 8px}.atop .pill svg{width:18px;height:18px}.apanel{position:fixed;z-index:60;right:12px;top:calc(env(safe-area-inset-top,0px) + 56px);width:min(330px,calc(100vw - 24px));  background:var(--apsurf,#fff);color:var(--apink,#0d2236);border:1px solid var(--apline,#d3dce6);border-radius:14px;  box-shadow:0 12px 32px rgba(0,0,0,.25);padding:14px;font:14px/1.35 'IBM Plex Sans',system-ui,sans-serif;text-transform:none;letter-spacing:normal}.apanel[hidden]{display:none}.apanel h4{margin:0 0 8px;font:600 11px 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--apmuted,#566879)}.apanel h4+div{margin-bottom:14px}.apanel div:last-child{margin-bottom:0}.apsw,.apseg{display:flex;flex-wrap:wrap;gap:6px}.apanel button{border:1.5px solid var(--apline,#d3dce6);background:transparent;color:var(--apink,#0d2236);border-radius:99px;padding:7px 12px;  font:600 13px 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-transform:none;letter-spacing:normal;margin:0;min-height:0;width:auto}.apanel button.on{border-color:var(--apacc,#1769c8);background:var(--apsoft,#e3edf9);color:var(--apacc,#1769c8)}.apanel .dot{width:12px;height:12px;border-radius:50%;display:inline-block}.amodal{position:fixed;inset:0;z-index:80;background:rgba(5,12,20,.55);display:flex;align-items:flex-end;justify-content:center}.amodal[hidden]{display:none}.asheet{background:var(--apsurf,#fff);color:var(--apink,#0d2236);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;  padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));font:15px/1.5 'IBM Plex Sans',system-ui,sans-serif;text-transform:none;letter-spacing:normal;text-align:left}@media(min-width:700px){.amodal{align-items:center}.asheet{border-radius:18px;max-height:84vh}}.asheet .ah{display:flex;align-items:center;gap:10px;position:sticky;top:-16px;background:var(--apsurf,#fff);padding:4px 0 10px;margin-bottom:4px;border-bottom:1px solid var(--apline,#d3dce6)}.asheet .ah b{flex:1;font:700 1.3rem 'Barlow Semi Condensed','Arial Narrow',sans-serif;letter-spacing:.02em;color:var(--apink,#0d2236)}.asheet .ah button{border:1.5px solid var(--apline,#d3dce6);background:transparent;color:var(--apink,#0d2236);border-radius:99px;padding:6px 14px;font:600 14px 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;margin:0;min-height:0;width:auto;text-transform:none}.asheet h5{margin:16px 0 6px;font:600 11.5px 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--apacc,#1769c8)}.asheet p{margin:8px 0}.asheet ul,.asheet ol{margin:4px 0;padding-left:20px}.asheet li{margin:5px 0}.asheet .afoot{margin-top:16px;font-size:13px;color:var(--apmuted,#566879)}body{padding-top:env(safe-area-inset-top,0px);background:var(--apanel,#0d2236)}main{background:var(--bg);min-height:calc(100vh - 54px)}@media(min-width:880px){.col.g{top:64px}}</style></head>
+<body>
+<div class="atop"><span class="lg" aria-hidden="true"></span><b>Vectores</b><button class="pill sq" id="ahelp" type="button" aria-label="Ayuda" style="font-weight:800;min-width:34px;justify-content:center">?</button><button class="pill sq" id="agear" type="button" aria-label="Ajustes de color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="pill" type="button" onclick="volver()">← Volver</button></div><div class="apanel" id="apanel" hidden></div><div class="amodal" id="amodal" hidden><div class="asheet" role="dialog" aria-label="Ayuda"><div class="ah"><b>Vectores · triángulo de velocidades</b><button type="button" id="aclose">Cerrar</button></div>
+<p>El avión se mueve con el aire (rumbo y TAS) y el aire se mueve con el viento. La suma de los dos da lo que hace el avión sobre el suelo (derrota y velocidad suelo).</p>
+<h5>Los tres vectores</h5>
+<ul>
+<li><b style="color:var(--vair)">Azul · aire:</b> rumbo verdadero (TH) y TAS.</li>
+<li><b style="color:var(--vwind)">Naranja · viento:</b> de dónde viene y su intensidad.</li>
+<li><b style="color:var(--vgnd)">Verde · suelo:</b> derrota (TR) y velocidad suelo (GS).</li>
+<li>El arco negro marca el ángulo entre rumbo y derrota (la deriva).</li>
+</ul>
+<h5>Elige qué quieres calcular</h5>
+<ul>
+<li><b>Rumbo y GS:</b> para planificar. Sabes la derrota que quieres seguir, la TAS y el viento.</li>
+<li><b>Derrota y GS:</b> sabes el rumbo que llevas. ¿Por dónde vas realmente?</li>
+<li><b>TAS y derrota:</b> sabes el rumbo y la velocidad suelo (por ejemplo, del GPS).</li>
+<li><b>Viento:</b> en vuelo, con rumbo y TAS de los instrumentos y derrota y GS del GPS, calculas el viento real.</li>
+</ul>
+<h5>Cómo se usa</h5>
+<ol>
+<li>Elige el modo y escribe los datos. Las casillas con borde discontinuo son los resultados.</li>
+<li>El triángulo se dibuja a escala y se actualiza al momento.</li>
+<li>Arrastra el <b>círculo naranja</b> para cambiar el viento y ver cómo cambian la deriva y la velocidad suelo.</li>
+<li>Abre <b>«Explicación paso a paso»</b> para ver las fórmulas con tus números (ley de los senos y del coseno).</li>
+</ol>
+<h5>Ten en cuenta</h5>
+<ul><li>Todo va en grados verdaderos. Para el rumbo magnético aplica la variación. Las unidades son las del Computador.</li></ul>
+<p class="afoot">Aeroclub Igualada-Òdena · herramienta de apoyo. No sustituye al manual del avión, a los instrumentos ni a la información oficial (AIP, NOTAM, meteo).</p></div></div><script>(function(){var m=document.getElementById("amodal");document.getElementById("ahelp").addEventListener("click",function(e){e.stopPropagation();var p=document.getElementById("apanel");if(p)p.hidden=true;m.hidden=false});document.getElementById("aclose").addEventListener("click",function(){m.hidden=true});m.addEventListener("click",function(e){if(e.target===m)m.hidden=true});document.addEventListener("keydown",function(e){if(e.key==="Escape")m.hidden=true})})();</script><script>function volver(){try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){history.back();return}}catch(e){}location.href='index.html'}if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+var TEMAS={
+ azul:{n:'Azul',l:['#1F63B8','#DCEAFB','#0D2236','#E8F1FB','#C8D9EE','#4F6378','#14202E'],d:['#4c9bff','#15304d','#0d2236','#0a1520','#24384c','#93a6b8','#e6eef6','#122233']},
+ verde:{n:'Verde',l:['#1b7a4a','#dff0e5','#103a28','#ecf3ee','#cddfd3','#4f6a5b','#0f2a1e'],d:['#4fcf8a','#173a29','#0e2a1e','#0b1712','#21392d','#90ab9c','#e4efe8','#13261d']},
+ arena:{n:'Arena',l:['#9a6526','#f3e6d0','#4a3820','#f6f0e5','#e3d4bb','#6f6047','#2e2414'],d:['#e0a85a','#3a2c17','#2e2414','#17120b','#3a2f20','#b3a48b','#f1e9dc','#241c12']},
+ burdeos:{n:'Burdeos',l:['#A3263A','#F6DDE0','#4A1420','#F7EAEB','#E8CBCE','#6E4F55','#2A1418'],d:['#ff8aa3','#3d1a24','#3a1420','#170b0f','#3d1f2a','#b8959f','#f3e4e8','#26121a']}
+};
+function lsG(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
+function lsS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function oscuroSistema(){return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
+// Devuelve la paleta efectiva: {dark, accent, soft, panel, bg, line, muted, ink, card}
+function paleta(){
+  var t=TEMAS[lsG('herr_tema','azul')]||TEMAS.azul, m=lsG('herr_modo','auto');
+  var dark=m==='oscuro'||m==='roja'||(m==='auto'&&oscuroSistema());
+  if(!dark){var a=t.l;return {dark:false,accent:a[0],soft:a[1],panel:a[2],bg:a[3],line:a[4],muted:a[5],ink:a[6],card:'#ffffff'}}
+  var b=t.d;return {dark:true,accent:b[0],soft:b[1],panel:b[2],bg:b[3],line:b[4],muted:b[5],ink:b[6],card:b[7]};
+}
+function setVars(el,o){if(!el)return;for(var k in o){if(o[k]==null)el.style.removeProperty(k);else el.style.setProperty(k,o[k])}}
+function temaPanel(conRoja){
+  var t=lsG('herr_tema','azul'),m=lsG('herr_modo','auto'),h='<h4>Color</h4><div class="apsw">';
+  for(var k in TEMAS)h+='<button type="button" data-tema="'+k+'" class="'+(k===t?'on':'')+'"><span class="dot" style="background:'+TEMAS[k].l[0]+'"></span>'+TEMAS[k].n+'</button>';
+  h+='</div><h4>Modo</h4><div class="apseg">';
+  var ms=[['auto','Automático'],['claro','Claro'],['oscuro','Oscuro']];if(conRoja)ms.push(['roja','● Luz roja']);
+  ms.forEach(function(x){h+='<button type="button" data-modo="'+x[0]+'" class="'+(x[0]===m?'on':'')+'">'+x[1]+'</button>'});
+  return h+'</div>'+(conRoja?'<p style="margin:10px 0 0;font-size:12px;opacity:.75">Luz roja: para vuelo nocturno, no deslumbra.</p>':'')+'<div style="text-align:right;margin-top:10px"><button type="button" data-cerrar="1" class="on">Hecho</button></div>';
+}
+function montarAjustes(conRoja,aplicar){
+  var pn=document.getElementById('apanel'),bt=document.getElementById('agear');
+  function pintar(){pn.innerHTML=temaPanel(conRoja)}
+  bt.addEventListener('click',function(e){e.stopPropagation();if(pn.hidden){pintar();pn.hidden=false}else pn.hidden=true});
+  pn.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.cerrar){pn.hidden=true;return}
+    if(b.dataset.tema)lsS('herr_tema',b.dataset.tema);if(b.dataset.modo)lsS('herr_modo',b.dataset.modo);pintar();aplicar()});
+  document.addEventListener('click',function(){pn.hidden=true});
+  window.addEventListener('blur',function(){setTimeout(function(){if(document.activeElement&&document.activeElement.tagName==='IFRAME')pn.hidden=true},0)});
+  if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',aplicar)}catch(e){}
+}
+function varsMarco(P){return {'--apanel':P.panel,'--apsurf':P.card,'--apink':P.ink,'--apline':P.line,'--apmuted':P.muted,'--apacc':P.accent,'--apsoft':P.soft,
+  '--bg':P.bg,'--surface':P.card,'--ink':P.ink,'--muted':P.muted,'--line':P.line,'--accent':P.accent,'--soft':P.soft}}
+
+(function(){
+  function aplicar(){
+    var P=paleta(),m=lsG('herr_modo','auto'),r=document.documentElement;
+    var v=varsMarco(P);
+    v['--field']=P.dark?'color-mix(in srgb,'+P.bg+' 55%,'+P.card+')':'color-mix(in srgb,'+P.bg+' 40%,#fff)';
+    v['--vair']=P.dark?'#5aa2ff':'#2b6fd6';v['--vwind']=P.dark?'#ffad4d':'#e5822a';v['--vgnd']=P.dark?'#45d08a':'#1b9a55';v['--vwarn']=P.dark?'#ff7a7a':'#c62d2d';
+    if(m==='roja'){v={'--apanel':'#200000','--apsurf':'#0a0000','--apink':'#ff3b30','--apline':'#3a0a07','--apmuted':'#a3271f','--apacc':'#ff3b30','--apsoft':'#1a0200',
+      '--bg':'#000','--surface':'#0a0000','--ink':'#ff3b30','--muted':'#a3271f','--line':'#3a0a07','--accent':'#ff3b30','--soft':'#1a0200','--field':'#120100',
+      '--vair':'#ff3b30','--vwind':'#ff8a80','--vgnd':'#c4291f','--vwarn':'#ff8a80'}}
+    setVars(r,v);
+    var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',m==='roja'?'#200000':P.panel);
+    if(window.vxRedibujar)window.vxRedibujar();
+  }
+  document.addEventListener('DOMContentLoaded',function(){montarAjustes(true,aplicar)});aplicar();
+  window.addEventListener('load',aplicar);
+})();
+</script>
+<main>
+<div class="lay">
+    <div class="card ca">
+      <h2>Triángulo de velocidades</h2>
+      <span class="lbl">¿Qué quieres calcular?</span>
+      <div class="modes" id="modes">
+        <button type="button" data-m="hd">Rumbo y GS<small>Planificar: sé la derrota</small></button>
+        <button type="button" data-m="tr">Derrota y GS<small>Sé el rumbo que llevo</small></button>
+        <button type="button" data-m="tas">TAS y derrota<small>Sé rumbo y GS</small></button>
+        <button type="button" data-m="w">Viento<small>Sé rumbo, TAS, derrota y GS</small></button>
+      </div>
+      <div class="fields" id="fields">
+        <label class="f" data-k="hd"><span><i style="background:var(--vair)"></i>Rumbo verdadero (TH)</span><div class="in"><input id="hd" inputmode="decimal"><em>°</em></div></label>
+        <label class="f" data-k="tas"><span><i style="background:var(--vair)"></i>TAS</span><div class="in"><input id="tas" inputmode="decimal"><em data-u="spd">kt</em></div></label>
+        <label class="f" data-k="tr"><span><i style="background:var(--vgnd)"></i>Derrota verdadera (TR)</span><div class="in"><input id="tr" inputmode="decimal"><em>°</em></div></label>
+        <label class="f" data-k="gs"><span><i style="background:var(--vgnd)"></i>Velocidad suelo (GS)</span><div class="in"><input id="gs" inputmode="decimal"><em data-u="spd">kt</em></div></label>
+        <label class="f" data-k="wd"><span><i style="background:var(--vwind)"></i>Viento: de (dirección)</span><div class="in"><input id="wd" inputmode="decimal"><em>°</em></div></label>
+        <label class="f" data-k="ws"><span><i style="background:var(--vwind)"></i>Viento: intensidad</span><div class="in"><input id="ws" inputmode="decimal"><em data-u="wind">kt</em></div></label>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="res" id="res"></div>
+      <p class="note" id="unote"></p>
+    </div>
+    <div class="card ce">
+      <details id="expl">
+        <summary>Explicación paso a paso</summary>
+        <p class="intro" id="introtxt"></p>
+        <ol class="steps" id="steps"></ol>
+      </details>
+    </div>
+    <div class="card cg">
+      <svg id="vsvg" viewBox="0 0 400 400" role="img" aria-label="Triángulo de velocidades"></svg>
+      <div class="legend"><span><i style="background:var(--vair)"></i>Aire: rumbo y TAS</span><span><i style="background:var(--vwind)"></i>Viento</span><span><i style="background:var(--vgnd)"></i>Suelo: derrota y GS</span></div>
+      <p class="hint" id="hint"></p>
+    </div>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+var D2R=Math.PI/180,R2D=180/Math.PI;
+var $=function(id){return document.getElementById(id)};
+function lsG(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+function lsS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var norm=function(a){return ((a%360)+360)%360};
+var sdif=function(a){a=norm(a);return a>180?a-360:a};
+function hdg(a){var r=Math.round(norm(a));if(r===0)r=360;return String(r).padStart(3,'0')+'°'}
+function f(x,d){return Number.isFinite(x)?x.toLocaleString('es-ES',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}):'—'}
+function num(id){var v=String($(id).value).trim().replace(',','.');return v===''?NaN:Number(v)}
+
+/* ---------- unidades (las mismas que el Computador) ---------- */
+var UF={spd:{kt:[1,'kt'],kmh:[0.5399568,'km/h'],mph:[0.8689762,'mph']},wind:{kt:[1,'kt'],kmh:[0.5399568,'km/h'],ms:[1.9438445,'m/s'],mph:[0.8689762,'mph']}};
+var units={spd:'kt',wind:'kt'};
+try{var su=JSON.parse(lsG('cv_units','{}'));if(UF.spd[su.spd])units.spd=su.spd;if(UF.wind[su.wind])units.wind=su.wind}catch(e){}
+var toK=function(c,v){return v*UF[c][units[c]][0]}, fromK=function(c,v){return v/UF[c][units[c]][0]}, ul=function(c){return UF[c][units[c]][1]};
+var fs=function(c,v){return f(fromK(c,v),(c==='wind'&&units.wind==='ms')?1:0)+' '+ul(c)};
+document.querySelectorAll('em[data-u]').forEach(function(e){e.textContent=ul(e.dataset.u)});
+$('unote').textContent=(units.spd!=='kt'||units.wind!=='kt')?'Unidades: avión en '+ul('spd')+', viento en '+ul('wind')+' (las del Computador → Unidades).':'Unidades: nudos (kt). Se cambian en Computador → Unidades.';
+
+/* ---------- modos ---------- */
+var MODES={
+  hd:{inp:['tr','tas','wd','ws'],out:['hd','gs'],t:'Rumbo y GS'},
+  tr:{inp:['hd','tas','wd','ws'],out:['tr','gs'],t:'Derrota y GS'},
+  tas:{inp:['hd','gs','wd','ws'],out:['tr','tas'],t:'TAS y derrota'},
+  w:{inp:['hd','tas','tr','gs'],out:['wd','ws'],t:'Viento'}
+};
+var DEF={hd:{tr:90,tas:100,wd:30,ws:15},tr:{hd:100,tas:100,wd:210,ws:15},tas:{hd:100,gs:90,wd:30,ws:15},w:{hd:100,tas:100,tr:95,gs:90}};
+var mode='hd';
+// parámetros en la dirección (para enlazar desde el planificador): ?mode=w&hd=100&tas=100&course=95&gs=90&wd=..&ws=..
+var Q=new URLSearchParams(location.search);
+var qm={hd:'hd',heading:'hd',tr:'tr',track:'tr',tas:'tas',w:'w',wind:'w'}[Q.get('mode')||''];
+mode=qm||lsG('vx_mode','hd'); if(!MODES[mode])mode='hd';
+function cargar(){
+  var vals=JSON.parse(lsG('vx_v_'+mode,'null')||'null')||DEF[mode];
+  if(qm){vals={};['hd','tas','gs','wd','ws'].forEach(function(k){if(Q.get(k)!==null)vals[k]=Q.get(k)});if(Q.get('course')!==null)vals.tr=Q.get('course');if(Q.get('tr')!==null)vals.tr=Q.get('tr')}
+  ['hd','tr','tas','gs','wd','ws'].forEach(function(k){var el=$(k);
+    if(MODES[mode].inp.indexOf(k)>=0){var v=vals[k];if(v!==undefined&&v!==''&&(k==='tas'||k==='gs'))v=Math.round(fromK('spd',Number(v))*10)/10;if(v!==undefined&&v!==''&&k==='ws')v=Math.round(fromK('wind',Number(v))*10)/10;el.value=(v===undefined?'':String(v))}});
+  qm=null;
+}
+function guardar(){var o={};MODES[mode].inp.forEach(function(k){var v=num(k);if(!Number.isFinite(v))return;o[k]=(k==='tas'||k==='gs')?toK('spd',v):k==='ws'?toK('wind',v):v});lsS('vx_v_'+mode,JSON.stringify(o))}
+function setMode(m){
+  mode=m;lsS('vx_mode',m);
+  document.querySelectorAll('#modes button').forEach(function(b){b.classList.toggle('on',b.dataset.m===m)});
+  document.querySelectorAll('#fields .f').forEach(function(l){var k=l.dataset.k,i=MODES[m].inp.indexOf(k)>=0;l.classList.toggle('out',!i);
+    l.querySelector('input').readOnly=!i;l.style.display=(i||MODES[m].out.indexOf(k)>=0)?'':'none';});
+  // orden: entradas primero
+  var fl=$('fields');MODES[m].inp.concat(MODES[m].out).forEach(function(k){fl.appendChild(fl.querySelector('[data-k="'+k+'"]'))});
+  cargar();calc(true);
+}
+
+/* ---------- cálculo ---------- */
+// Vectores en nudos: x = este, y = norte. Viento: dirección DE donde viene.
+var V=function(dir,mag){return [mag*Math.sin(dir*D2R),mag*Math.cos(dir*D2R)]};
+var dirOf=function(v){return norm(Math.atan2(v[0],v[1])*R2D)};
+var mag=function(v){return Math.hypot(v[0],v[1])};
+function resolver(){
+  var g=function(k){var v=num(k);return (k==='tas'||k==='gs')?toK('spd',v):k==='ws'?toK('wind',v):v};
+  var x={};MODES[mode].inp.forEach(function(k){x[k]=g(k)});
+  if(MODES[mode].inp.some(function(k){return !Number.isFinite(x[k])}))return {err:'Rellena todos los datos.'};
+  if(x.tas!==undefined&&x.tas<=0)return {err:'La TAS tiene que ser mayor que cero.'};
+  if(x.gs!==undefined&&x.gs<=0)return {err:'La velocidad suelo tiene que ser mayor que cero.'};
+  if(x.ws!==undefined&&x.ws<0)return {err:'La intensidad del viento no puede ser negativa.'};
+  var r={mode:mode};
+  if(mode==='hd'){
+    var th=sdif(x.wd-x.tr),s=x.ws*Math.sin(th*D2R)/x.tas;
+    if(Math.abs(s)>1)return {err:'El viento cruzado ('+fs('wind',Math.abs(x.ws*Math.sin(th*D2R)))+') es mayor que la TAS: no hay rumbo que mantenga esa derrota.'};
+    var wca=Math.asin(s)*R2D,gs=x.tas*Math.cos(wca*D2R)-x.ws*Math.cos(th*D2R);
+    if(gs<=0)return {err:'Con ese viento el avión no avanza por esa derrota (GS nula o negativa).'};
+    r.tr=norm(x.tr);r.tas=x.tas;r.wd=norm(x.wd);r.ws=x.ws;r.hd=norm(x.tr+wca);r.gs=gs;r.theta=th;r.wca=wca;
+  }else if(mode==='tr'){
+    var air=V(x.hd,x.tas),w=V(x.wd+180,x.ws),gv=[air[0]+w[0],air[1]+w[1]];
+    if(mag(gv)<0.01)return {err:'Con ese viento el avión se queda quieto respecto al suelo.'};
+    r.hd=norm(x.hd);r.tas=x.tas;r.wd=norm(x.wd);r.ws=x.ws;r.gs=mag(gv);r.tr=dirOf(gv);r.theta=sdif(x.wd-x.hd);
+  }else if(mode==='tas'){
+    var th2=sdif(x.wd-x.hd),disc=x.gs*x.gs-Math.pow(x.ws*Math.sin(th2*D2R),2);
+    if(disc<0)return {err:'Con ese viento y ese rumbo no se puede tener esa velocidad suelo.'};
+    var tas=x.ws*Math.cos(th2*D2R)+Math.sqrt(disc);
+    if(tas<=0)return {err:'No sale una TAS positiva con esos datos: revísalos.'};
+    var air2=V(x.hd,tas),w2=V(x.wd+180,x.ws),g2=[air2[0]+w2[0],air2[1]+w2[1]];
+    r.hd=norm(x.hd);r.gs=x.gs;r.wd=norm(x.wd);r.ws=x.ws;r.tas=tas;r.tr=dirOf(g2);r.theta=th2;r.disc=disc;
+  }else{
+    var a3=V(x.hd,x.tas),g3=V(x.tr,x.gs),w3=[g3[0]-a3[0],g3[1]-a3[1]];
+    r.hd=norm(x.hd);r.tas=x.tas;r.tr=norm(x.tr);r.gs=x.gs;r.ws=mag(w3);r.wd=r.ws<0.05?0:norm(dirOf(w3)+180);
+  }
+  r.drift=sdif(r.tr-r.hd);
+  return r;
+}
+
+/* ---------- resultados ---------- */
+function tile(t,v,k){return '<div class="r'+(k?' k':'')+'"><span>'+t+'</span><b>'+v+'</b></div>'}
+function lado(d){var x=Math.round(d);return x===0?'0°':Math.abs(x)+'° '+(x>0?'dcha':'izda')}
+function pintarRes(r){
+  var h='';
+  if(mode==='hd')h=tile('Rumbo a volar (TH)',hdg(r.hd),1)+tile('Velocidad suelo',fs('spd',r.gs),1)+tile('Corrección (WCA)',lado(r.hd-r.tr));
+  if(mode==='tr')h=tile('Derrota (TR)',hdg(r.tr),1)+tile('Velocidad suelo',fs('spd',r.gs),1)+tile('Deriva',lado(r.drift));
+  if(mode==='tas')h=tile('TAS',fs('spd',r.tas),1)+tile('Derrota (TR)',hdg(r.tr),1)+tile('Deriva',lado(r.drift));
+  if(mode==='w')h=tile('Viento de',r.ws<0.5?'Calma':hdg(r.wd),1)+tile('Intensidad',fs('wind',r.ws),1)+tile('Deriva',lado(r.drift));
+  $('res').innerHTML=h;
+  MODES[mode].out.forEach(function(k){var v=r[k];$(k).value=(k==='hd'||k==='tr'||k==='wd')?String(Math.round(norm(v))||360).padStart(3,'0'):(k==='ws'?f(fromK('wind',v),units.wind==='ms'?1:0):f(fromK('spd',v),0))});
+}
+
+/* ---------- explicación ---------- */
+var g1=function(x){return f(x,1)}, g0=function(x){return f(x,0)};
+function pasos(r){
+  var u=(units.spd!=='kt'||units.wind!=='kt')?' (cálculo en nudos)':'';
+  var L=[],I='';
+  var W=g0(r.ws)+' kt', T=g0(r.tas)+' kt', G=g0(r.gs)+' kt';
+  if(mode==='hd'){
+    I='Conoces la derrota que quieres seguir, la TAS y el viento. Buscas el rumbo que hay que poner (corrigiendo la deriva) y la velocidad suelo'+u+'.';
+    L.push(['Ángulo entre el viento y la derrota','θ = viento − derrota = '+g0(r.wd)+'° − '+g0(r.tr)+'° = '+g0(r.theta)+'°']);
+    L.push(['Componentes del viento','Cara/cola = '+W+' × cos '+g0(r.theta)+'° = '+g1(r.ws*Math.cos(r.theta*D2R))+' kt\nCruzado   = '+W+' × sen '+g0(r.theta)+'° = '+g1(r.ws*Math.sin(r.theta*D2R))+' kt']);
+    L.push(['Corrección de deriva (ley de los senos)','sen WCA = cruzado / TAS = '+g1(r.ws*Math.sin(r.theta*D2R))+' / '+g0(r.tas)+' = '+f(Math.sin(r.wca*D2R),3)+'\nWCA = '+g1(r.wca)+'°  ('+(r.wca>=0?'a la derecha':'a la izquierda')+', hacia el viento)']);
+    L.push(['Rumbo a volar','TH = derrota + WCA = '+g0(r.tr)+'° '+(r.wca>=0?'+':'−')+' '+g1(Math.abs(r.wca))+'° = '+hdg(r.hd)]);
+    L.push(['Velocidad suelo','GS = TAS × cos WCA − viento de cara\nGS = '+g0(r.tas)+' × '+f(Math.cos(r.wca*D2R),3)+' − '+g1(r.ws*Math.cos(r.theta*D2R))+' = '+g1(r.gs)+' kt']);
+  }
+  if(mode==='tr'){
+    I='Conoces el rumbo que llevas, la TAS y el viento. Buscas por dónde vas realmente sobre el suelo (derrota) y a qué velocidad'+u+'.';
+    L.push(['Ángulo entre el viento y el rumbo','θ = viento − rumbo = '+g0(r.wd)+'° − '+g0(r.hd)+'° = '+g0(r.theta)+'°']);
+    L.push(['Velocidad suelo (ley del coseno)','GS² = TAS² + V² − 2·TAS·V·cos θ\nGS² = '+g0(r.tas)+'² + '+g0(r.ws)+'² − 2·'+g0(r.tas)+'·'+g0(r.ws)+'·cos '+g0(r.theta)+'°\nGS = '+g1(r.gs)+' kt']);
+    L.push(['Deriva (ley de los senos)','sen deriva = V × sen θ / GS = '+g0(r.ws)+' × '+f(Math.sin(r.theta*D2R),3)+' / '+g1(r.gs)+'\nderiva = '+g1(Math.abs(r.drift))+'° '+(r.drift>=0?'a la derecha':'a la izquierda')]);
+    L.push(['Derrota','TR = rumbo '+(r.drift>=0?'+':'−')+' deriva = '+g0(r.hd)+'° '+(r.drift>=0?'+':'−')+' '+g1(Math.abs(r.drift))+'° = '+hdg(r.tr)]);
+  }
+  if(mode==='tas'){
+    I='Conoces el rumbo, la velocidad suelo (por ejemplo, del GPS) y el viento. Buscas la TAS y la derrota'+u+'.';
+    L.push(['Ángulo entre el viento y el rumbo','θ = viento − rumbo = '+g0(r.wd)+'° − '+g0(r.hd)+'° = '+g0(r.theta)+'°']);
+    L.push(['TAS (ley del coseno despejada)','TAS = V·cos θ + √(GS² − V²·sen² θ)\nTAS = '+g0(r.ws)+'·'+f(Math.cos(r.theta*D2R),3)+' + √('+g0(r.gs)+'² − '+g0(r.ws)+'²·'+f(Math.pow(Math.sin(r.theta*D2R),2),3)+')\nTAS = '+g1(r.tas)+' kt']);
+    L.push(['Deriva (ley de los senos)','sen deriva = V × sen θ / GS = '+g0(r.ws)+' × '+f(Math.sin(r.theta*D2R),3)+' / '+g0(r.gs)+'\nderiva = '+g1(Math.abs(r.drift))+'° '+(r.drift>=0?'a la derecha':'a la izquierda')]);
+    L.push(['Derrota','TR = '+g0(r.hd)+'° '+(r.drift>=0?'+':'−')+' '+g1(Math.abs(r.drift))+'° = '+hdg(r.tr)]);
+  }
+  if(mode==='w'){
+    var dd=sdif(r.tr-r.hd);
+    I='Conoces tu rumbo y TAS (instrumentos) y tu derrota y velocidad suelo (GPS o puntos de control). Buscas el viento real'+u+'.';
+    L.push(['Ángulo entre derrota y rumbo (deriva)','δ = derrota − rumbo = '+g0(r.tr)+'° − '+g0(r.hd)+'° = '+g0(dd)+'°']);
+    L.push(['Intensidad del viento (ley del coseno)','V² = TAS² + GS² − 2·TAS·GS·cos δ\nV² = '+g0(r.tas)+'² + '+g0(r.gs)+'² − 2·'+g0(r.tas)+'·'+g0(r.gs)+'·cos '+g0(dd)+'°\nV = '+g1(r.ws)+' kt']);
+    var a3=V(r.hd,r.tas),g3=V(r.tr,r.gs);
+    L.push(['Dirección del viento (componentes)','Este  = GS·sen TR − TAS·sen TH = '+g1(g3[0])+' − '+g1(a3[0])+' = '+g1(g3[0]-a3[0])+'\nNorte = GS·cos TR − TAS·cos TH = '+g1(g3[1])+' − '+g1(a3[1])+' = '+g1(g3[1]-a3[1])+'\nEl viento sopla HACIA '+hdg(norm(r.wd+180))+', así que viene DE '+hdg(r.wd)]);
+  }
+  $('introtxt').textContent=I;
+  $('steps').innerHTML=L.map(function(p){return '<li><b>'+p[0]+'</b><code>'+p[1].replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code></li>'}).join('');
+}
+
+/* ---------- dibujo ---------- */
+var AV='data:image/png;base64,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';
+var cur=null, anim=null, frozen=null, last=null;
+function puntos(r){var a=V(r.hd,r.tas),g=V(r.tr,r.gs);return {O:[0,0],A:a,G:g}}
+function ajuste(P){
+  var xs=[0,P.A[0],P.G[0]],ys=[0,P.A[1],P.G[1]];
+  var minx=Math.min.apply(0,xs),maxx=Math.max.apply(0,xs),miny=Math.min.apply(0,ys),maxy=Math.max.apply(0,ys);
+  var span=Math.max(maxx-minx,maxy-miny,1),k=250/span;
+  return {k:k,cx:(minx+maxx)/2,cy:(miny+maxy)/2};
+}
+function S(T,p){return [200+(p[0]-T.cx)*T.k,200-(p[1]-T.cy)*T.k]}
+function flecha(p,q,col,w,id){
+  var dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy);if(L<1)return '';
+  var ux=dx/L,uy=dy/L,h=Math.min(18,L*0.45),bx=q[0]-ux*h,by=q[1]-uy*h,nx=-uy,ny=ux;
+  return '<g'+(id?' id="'+id+'"':'')+'><line x1="'+p[0].toFixed(1)+'" y1="'+p[1].toFixed(1)+'" x2="'+(bx+ux*2).toFixed(1)+'" y2="'+(by+uy*2).toFixed(1)+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+    '<path d="M'+q[0].toFixed(1)+','+q[1].toFixed(1)+' L'+(bx+nx*h*0.55).toFixed(1)+','+(by+ny*h*0.55).toFixed(1)+' L'+(bx-nx*h*0.55).toFixed(1)+','+(by-ny*h*0.55).toFixed(1)+' Z" fill="'+col+'" stroke="'+col+'" stroke-width="1.5" stroke-linejoin="round"/></g>';
+}
+var RECTS=[];
+function choca(r){return RECTS.some(function(q){return !(r[0]+r[2]<q[0]||q[0]+q[2]<r[0]||r[1]+r[3]<q[1]||q[1]+q[3]<r[1])})}
+function etiqueta(p,q,txt,col,lado){
+  var mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1,nx=-dy/L*lado,ny=dx/L*lado;
+  var w=txt.length*6.6+16,x,y,rc,best=null;
+  [1,-1].some(function(sd){var off=L<80?36:24;for(var i=0;i<6;i++,off+=20){
+      x=Math.max(w/2+4,Math.min(396-w/2,mx+nx*sd*off));y=Math.max(14,Math.min(386,my+ny*sd*off));rc=[x-w/2-2,y-13,w+4,26];
+      if(!best)best=[x,y,rc];if(!choca(rc)){best=[x,y,rc];return true}}return false});
+  x=best[0];y=best[1];RECTS.push(best[2]);
+  return '<g><rect x="'+(x-w/2).toFixed(1)+'" y="'+(y-11).toFixed(1)+'" width="'+w.toFixed(1)+'" height="22" rx="11" fill="'+col+'"/><text x="'+x.toFixed(1)+'" y="'+(y+4.5).toFixed(1)+'" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff" font-family="IBM Plex Sans,system-ui,sans-serif">'+txt+'</text></g>';
+}
+function ladoEt(p,q,o){ // a qué lado del segmento pq queda el punto o, para poner la etiqueta por fuera
+  var c=(q[0]-p[0])*(o[1]-p[1])-(q[1]-p[1])*(o[0]-p[0]);return c>0?-1:1;
+}
+function dibujar(r,P,T){
+  var svg=$('vsvg'),cs=getComputedStyle(document.documentElement);
+  var cA=cs.getPropertyValue('--vair').trim()||'#2b6fd6',cW=cs.getPropertyValue('--vwind').trim()||'#e5822a',cG=cs.getPropertyValue('--vgnd').trim()||'#1b9a55';
+  var g='<defs><mask id="avm" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="200"><image href="'+AV+'" width="300" height="200"/></mask>'+
+    '<radialGradient id="vbg"><stop offset="0" stop-color="var(--soft)" stop-opacity=".9"/><stop offset="1" stop-color="var(--soft)" stop-opacity="0"/></radialGradient></defs>';
+  // rosa de rumbos
+  g+='<circle cx="200" cy="200" r="196" fill="url(#vbg)"/>';
+  g+='<circle cx="200" cy="200" r="186" fill="none" stroke="var(--line)" stroke-width="1.5"/>';
+  g+='<circle cx="200" cy="200" r="124" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 5"/>';
+  g+='<circle cx="200" cy="200" r="62" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 5"/>';
+  for(var a=0;a<360;a+=5){var big=a%30===0,L=big?12:a%10===0?7:4,s1=[200+186*Math.sin(a*D2R),200-186*Math.cos(a*D2R)],s2=[200+(186-L)*Math.sin(a*D2R),200-(186-L)*Math.cos(a*D2R)];
+    g+='<line x1="'+s1[0].toFixed(1)+'" y1="'+s1[1].toFixed(1)+'" x2="'+s2[0].toFixed(1)+'" y2="'+s2[1].toFixed(1)+'" stroke="var(--muted)" stroke-width="'+(big?1.6:0.8)+'" opacity="'+(big?0.8:0.5)+'"/>';
+    if(big){var lb={0:'N',90:'E',180:'S',270:'W'}[a]||String(a/10).padStart(2,'0'),pt=[200+166*Math.sin(a*D2R),200-166*Math.cos(a*D2R)];
+      g+='<text x="'+pt[0].toFixed(1)+'" y="'+(pt[1]+4.5).toFixed(1)+'" text-anchor="middle" font-size="'+(a%90===0?15:12)+'" font-weight="'+(a%90===0?800:600)+'" fill="'+(a===0?'var(--vwarn)':'var(--muted)')+'" font-family="IBM Plex Sans,system-ui,sans-serif">'+lb+'</text>';}}
+  var O=S(T,P.O),A=S(T,P.A),G=S(T,P.G);
+  // triángulo relleno
+  g+='<path d="M'+O.join(',')+' L'+A.join(',')+' L'+G.join(',')+' Z" fill="var(--accent)" opacity=".07"/>';
+  // prolongación punteada del rumbo y de la derrota
+  var ext=function(p,q,c){var dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1;return '<line x1="'+q[0].toFixed(1)+'" y1="'+q[1].toFixed(1)+'" x2="'+(q[0]+dx/L*40).toFixed(1)+'" y2="'+(q[1]+dy/L*40).toFixed(1)+'" stroke="'+c+'" stroke-width="2" stroke-dasharray="4 5" opacity=".55"/>'};
+  g+=ext(O,A,cA)+ext(O,G,cG);
+  // arco de deriva en el origen
+  var d=sdif(r.tr-r.hd);
+  if(Math.abs(d)>=0.5){var rr=62,a1=r.hd,a2=r.tr,sw=d>0?1:0,p1=[O[0]+rr*Math.sin(a1*D2R),O[1]-rr*Math.cos(a1*D2R)],p2=[O[0]+rr*Math.sin(a2*D2R),O[1]-rr*Math.cos(a2*D2R)],am=a1+d/2,pl=[O[0]+(rr+16)*Math.sin(am*D2R),O[1]-(rr+16)*Math.cos(am*D2R)];
+    g+='<path d="M'+p1[0].toFixed(1)+','+p1[1].toFixed(1)+' A'+rr+','+rr+' 0 0 '+sw+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)+'" fill="none" stroke="var(--ink)" stroke-width="2"/>';
+    g+='<text x="'+pl[0].toFixed(1)+'" y="'+(pl[1]+4).toFixed(1)+'" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ink)" stroke="var(--surface)" stroke-width="3.5" paint-order="stroke" font-family="IBM Plex Sans,system-ui,sans-serif">'+Math.round(Math.abs(d))+'°</text>';}
+  // vectores
+  g+=flecha(O,A,cA,6)+flecha(O,G,cG,6)+flecha(A,G,cW,5,'vwind');
+  // etiquetas
+  RECTS=[[G[0]-17,G[1]-17,34,34],[O[0]-24,O[1]-24,48,48]];
+  g+=etiqueta(O,A,'TH '+hdg(r.hd)+' · '+fs('spd',r.tas),cA,ladoEt(O,A,G));
+  g+=etiqueta(O,G,'TR '+hdg(r.tr)+' · GS '+fs('spd',r.gs),cG,ladoEt(O,G,A));
+  g+=etiqueta(A,G,(r.ws<0.5?'Calma':'Viento '+hdg(r.wd)+'/'+fs('wind',r.ws)),cW,ladoEt(A,G,O));
+  // avioneta en el origen, apuntando al rumbo
+  g+='<g transform="translate('+O[0].toFixed(1)+' '+O[1].toFixed(1)+') rotate('+r.hd.toFixed(1)+') scale(.16) translate(-150 -95)"><rect width="300" height="200" fill="var(--ink)" mask="url(#avm)"/></g>';
+  // asa para arrastrar el viento
+  if(MODES[mode].inp.indexOf('wd')>=0){g+='<circle class="drag" id="vh" cx="'+G[0].toFixed(1)+'" cy="'+G[1].toFixed(1)+'" r="13" fill="'+cW+'" fill-opacity=".22" stroke="'+cW+'" stroke-width="2.5"/>';
+    $('hint').textContent='Arrastra el círculo naranja para cambiar el viento.';}
+  else $('hint').textContent='';
+  svg.innerHTML=g;
+}
+function render(r,animar){
+  var P=puntos(r),T=frozen||ajuste(P);
+  last={r:r,P:P,T:T};
+  if(!animar||!cur){cur={P:P,T:T};dibujar(r,P,T);return}
+  var P0=cur.P,T0=cur.T,t0=performance.now();cancelAnimationFrame(anim);
+  var lerp=function(a,b,t){return a+(b-a)*t},lp=function(a,b,t){return [lerp(a[0],b[0],t),lerp(a[1],b[1],t)]};
+  (function step(now){var t=Math.min(1,(now-t0)/320),e=1-Math.pow(1-t,3);
+    var Pi={O:[0,0],A:lp(P0.A,P.A,e),G:lp(P0.G,P.G,e)},Ti={k:lerp(T0.k,T.k,e),cx:lerp(T0.cx,T.cx,e),cy:lerp(T0.cy,T.cy,e)};
+    var ri=Object.assign({},r,{hd:dirOf(Pi.A),tr:dirOf(Pi.G),tas:mag(Pi.A),gs:mag(Pi.G)});
+    var wv=[Pi.G[0]-Pi.A[0],Pi.G[1]-Pi.A[1]];ri.ws=mag(wv);ri.wd=norm(dirOf(wv)+180);
+    if(t>=1)ri=r;
+    dibujar(ri,Pi,Ti);cur={P:Pi,T:Ti};if(t<1)anim=requestAnimationFrame(step)})(t0);
+}
+function calc(animar){
+  var r=resolver();
+  if(r.err){$('msg').textContent=r.err;$('res').innerHTML='';MODES[mode].out.forEach(function(k){$(k).value=''});$('steps').innerHTML='';$('introtxt').textContent='';return}
+  $('msg').textContent='';pintarRes(r);pasos(r);render(r,animar);
+}
+window.vxRedibujar=function(){if(last)dibujar(last.r,last.P,last.T)};
+
+/* ---------- eventos ---------- */
+document.querySelectorAll('#modes button').forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.m)})});
+['hd','tr','tas','gs','wd','ws'].forEach(function(k){$(k).addEventListener('input',function(){if(this.readOnly)return;guardar();calc(true)})});
+(function(){
+  var svg=$('vsvg'),drag=null;
+  function pt(e){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+  svg.addEventListener('pointerdown',function(e){
+    if(!e.target||e.target.id!=='vh'||!last)return;
+    frozen=last.T;var p=pt(e);
+    drag={x:p.x,y:p.y,wd:last.r.wd,ws:last.r.ws};svg.setPointerCapture(e.pointerId);e.preventDefault();
+  });
+  svg.addEventListener('pointermove',function(e){
+    if(!drag)return;var p=pt(e),k=frozen.k;
+    var w0=V(drag.wd+180,drag.ws),w=[w0[0]+(p.x-drag.x)/k,w0[1]-(p.y-drag.y)/k];
+    var ws=mag(w),wd=ws<0.3?0:norm(dirOf(w)+180);
+    $('wd').value=String(Math.round(wd)||360).padStart(3,'0');$('ws').value=String(Math.round(fromK('wind',ws)*(units.wind==='ms'?10:1))/(units.wind==='ms'?10:1));
+    guardar();calc(false);
+  });
+  var fin=function(){if(drag){drag=null;frozen=null;calc(true)}};
+  svg.addEventListener('pointerup',fin);svg.addEventListener('pointercancel',fin);
+})();
+$('expl').open=lsG('vx_expl','0')==='1';$('expl').addEventListener('toggle',function(){lsS('vx_expl',$('expl').open?'1':'0')});
+setMode(mode);
+})();
+</script>
+</body>
+</html>

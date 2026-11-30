@@ -29,6 +29,17 @@ body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)
   font:600 13px 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-transform:none;letter-spacing:normal;margin:0;min-height:0;width:auto}
 .apanel button.on{border-color:var(--apacc,#1769c8);background:var(--apsoft,#e3edf9);color:var(--apacc,#1769c8)}
 .apanel .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.amodal{position:fixed;inset:0;z-index:80;background:rgba(5,12,20,.55);display:flex;align-items:flex-end;justify-content:center}
+.amodal[hidden]{display:none}
+.asheet{background:var(--apsurf,#fff);color:var(--apink,#0d2236);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;
+  padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));font:15px/1.5 'IBM Plex Sans',system-ui,sans-serif;text-transform:none;letter-spacing:normal;text-align:left}
+@media(min-width:700px){.amodal{align-items:center}.asheet{border-radius:18px;max-height:84vh}}
+.asheet .ah{display:flex;align-items:center;gap:10px;position:sticky;top:-16px;background:var(--apsurf,#fff);padding:4px 0 10px;margin-bottom:4px;border-bottom:1px solid var(--apline,#d3dce6)}
+.asheet .ah b{flex:1;font:700 1.3rem 'Barlow Semi Condensed','Arial Narrow',sans-serif;letter-spacing:.02em;color:var(--apink,#0d2236)}
+.asheet .ah button{border:1.5px solid var(--apline,#d3dce6);background:transparent;color:var(--apink,#0d2236);border-radius:99px;padding:6px 14px;font:600 14px 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;margin:0;min-height:0;width:auto;text-transform:none}
+.asheet h5{margin:16px 0 6px;font:600 11.5px 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--apacc,#1769c8)}
+.asheet p{margin:8px 0}.asheet ul,.asheet ol{margin:4px 0;padding-left:20px}.asheet li{margin:5px 0}
+.asheet .afoot{margin-top:16px;font-size:13px;color:var(--apmuted,#566879)}
 
 .parte{display:flex;gap:8px;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
 .parte button{flex:1;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--muted);font:600 .9rem 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer}
@@ -38,7 +49,33 @@ iframe{display:block;flex:1;width:100%;border:0;background:var(--bg)}
 </style>
 </head>
 <body>
-<div class="atop"><span class="lg" aria-hidden="true"></span><b>Computador</b><button class="pill sq" id="agear" type="button" aria-label="Ajustes de color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="pill" type="button" onclick="volver()">← Volver</button></div><div class="apanel" id="apanel" hidden></div>
+<div class="atop"><span class="lg" aria-hidden="true"></span><b>Computador</b><button class="pill sq" id="ahelp" type="button" aria-label="Ayuda" style="font-weight:800;min-width:34px;justify-content:center">?</button><button class="pill sq" id="agear" type="button" aria-label="Ajustes de color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="pill" type="button" onclick="volver()">← Volver</button></div><div class="apanel" id="apanel" hidden></div><div class="amodal" id="amodal" hidden><div class="asheet" role="dialog" aria-label="Ayuda"><div class="ah"><b>Computador de vuelo</b><button type="button" id="aclose">Cerrar</button></div>
+<p>Dos formas de hacer los cálculos de navegación: el computador clásico (como el CRP-5 o el E6B) y una calculadora digital.</p>
+<h5>Computador físico · Cara de cálculo</h5>
+<ul>
+<li>Arrastra el <b>centro</b> para girar el disco y el <b>borde</b> para mover el cursor rojo. Las flechas ◀ ▶ afinan (mantén pulsado).</li>
+<li>La <b>lupa</b> amplía la zona del cursor y muestra los valores que marca.</li>
+<li><b>Ejemplo · tiempo:</b> pon el índice ▲60 bajo la velocidad (escala exterior). Sobre la distancia (exterior) lees los minutos en el disco.</li>
+<li><b>Conversiones:</b> un valor del disco bajo NAUT; bajo KM o STAT lees el resultado. Igual con litros, galones, kg y libras.</li>
+</ul>
+<h5>Computador físico · Cara de viento</h5>
+<ol>
+<li>Gira el disco hasta poner la dirección del viento bajo el índice.</li>
+<li>Con el lápiz, marca el viento por encima del ojal (o usa «Marcar punto»).</li>
+<li>Pon la derrota deseada bajo el índice y desliza hasta que el punto quede en tu TAS.</li>
+<li>Lee la deriva en la línea del punto y la velocidad suelo bajo el ojal.</li>
+</ol>
+<h5>Calculadora digital</h5>
+<ul>
+<li>Pestañas: Viento, Hallar viento, Pista (viento cruzado), Altitud densidad, Tiempo · Distancia, Combustible, Ascenso · Descenso, TAS, Regla 1:60 y Conversiones.</li>
+<li>En <b>Unidades</b> eliges kt, km/h o mph, NM, km o SM, pies o metros, etc. Los valores escritos se convierten solos.</li>
+<li><b>Altitud densidad</b> estima cuánto se alarga el despegue y cuánto baja el ascenso según la pista.</li>
+</ul>
+<h5>Ajustes ⚙</h5>
+<ul><li>Color de la pantalla y modo claro u oscuro. <b>Luz roja</b> para vuelo nocturno.</li></ul>
+<h5>Ten en cuenta</h5>
+<ul><li>Son cálculos de apoyo. Mandan siempre el manual del avión y los instrumentos.</li></ul>
+<p class="afoot">Aeroclub Igualada-Òdena · herramienta de apoyo. No sustituye al manual del avión, a los instrumentos ni a la información oficial (AIP, NOTAM, meteo).</p></div></div><script>(function(){var m=document.getElementById("amodal");document.getElementById("ahelp").addEventListener("click",function(e){e.stopPropagation();var p=document.getElementById("apanel");if(p)p.hidden=true;m.hidden=false});document.getElementById("aclose").addEventListener("click",function(){m.hidden=true});m.addEventListener("click",function(e){if(e.target===m)m.hidden=true});document.addEventListener("keydown",function(e){if(e.key==="Escape")m.hidden=true})})();</script>
 <div class="parte"><button id="bF" class="on" type="button">Computador físico</button><button id="bD" type="button">Calculadora digital</button></div>
 <iframe id="fF" title="Computador de vuelo físico" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;es&quot;&gt;
