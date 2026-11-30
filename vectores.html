@@ -12,10 +12,10 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
 main{max-width:1240px;margin:0 auto;padding:12px 12px 28px}
-.lay{display:grid;gap:12px;grid-template-areas:"a" "g" "e"}
+.lay{display:grid;gap:12px;grid-template-areas:"g" "a" "e"}
 .lay>.card{min-width:0}.ca{grid-area:a}.cg{grid-area:g}.ce{grid-area:e}
-@media(min-width:880px){main{max-width:1400px}.lay{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"g g" "a e";align-items:start}
-  svg#vsvg{max-height:calc(100vh - 130px);margin:0 auto}}
+@media(min-width:880px){main{max-width:1400px}.lay{grid-template-columns:minmax(0,400px) minmax(0,1fr);grid-template-areas:"a g" "e e";align-items:start}
+  svg#vsvg{max-height:calc(100vh - 140px);margin:0 auto}}
 .cg{padding:8px 8px 12px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
 h2{font:700 1.2rem 'Barlow Semi Condensed','Arial Narrow',sans-serif;letter-spacing:.02em;margin:0 0 10px}
