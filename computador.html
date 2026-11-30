@@ -70,6 +70,7 @@ iframe{display:block;flex:1;width:100%;border:0;background:var(--bg)}
 <li>Pestañas: Viento, Hallar viento, Pista (viento cruzado), Altitud densidad, Tiempo · Distancia, Combustible, Ascenso · Descenso, TAS, Regla 1:60 y Conversiones.</li>
 <li>En <b>Unidades</b> eliges kt, km/h o mph, NM, km o SM, pies o metros, etc. Los valores escritos se convierten solos.</li>
 <li><b>Altitud densidad</b> estima cuánto se alarga el despegue y cuánto baja el ascenso según la pista.</li>
+<li><b>Regla 1:60</b>: si te has salido de la ruta, pon lo recorrido, lo que falta y la desviación (en distancia o en grados; NM, km o SM se eligen en la propia pestaña). Signos como en Vectores: <b>+</b> derecha, <b>−</b> izquierda (botón ± en el móvil) y te da cuánto girar para ir directo al destino (error + ángulo de cierre) o para volar paralelo, con un dibujo. 1° de error = 1 NM de desvío cada 60 NM.</li>
 </ul>
 <h5>Ajustes ⚙</h5>
 <ul><li>Color de la pantalla y modo claro u oscuro. <b>Luz roja</b> para vuelo nocturno.</li></ul>
@@ -676,15 +677,22 @@ $(&#x27;wDotBtn&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{
   .in select{font-size:17px;padding-right:4px}
   .in em{font-style:normal;color:var(--muted);padding-right:10px;font-size:14px;white-space:nowrap}
   .in input:disabled{opacity:.45}
+  .in .pm{border:0;border-left:1px solid var(--line);background:transparent;color:var(--accent);font:800 18px inherit;padding:8px 12px;cursor:pointer;align-self:stretch}
   select.plain{width:100%;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:10px;font:600 17px inherit;padding:10px}
   .res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
   .res&gt;*{min-width:0}
   .r{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
   .r span{display:block;font-size:12px;color:var(--muted)}
   .r b{display:block;font:700 22px ui-monospace,Menlo,Consolas,monospace;margin-top:2px;word-break:break-word}
+  [hidden]{display:none!important}
+  #s_svg{max-width:560px;margin-left:auto;margin-right:auto}
   .r.big{grid-column:1/-1;border-color:var(--accent)}
   .r.big b{font-size:30px;color:var(--accent)}
   .r small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .dos{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .dos .r{border-color:var(--accent)}
+  .dos .r b{font-size:clamp(26px,8vw,36px);color:var(--accent);white-space:nowrap}
+  .dos .r small.dir{color:var(--accent);font-weight:800;font-size:14px}
   .msg{margin-top:10px;font-weight:600;color:var(--warn);min-height:0}
   .msg:empty{display:none}
   .alert{margin-top:12px;padding:12px 14px;border-radius:12px;border:2px solid var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn)}
@@ -994,18 +1002,27 @@ header{position:static}
   &lt;div class=&quot;card&quot;&gt;
     &lt;h2&gt;Regla 1:60 · corrección de rumbo&lt;/h2&gt;
     &lt;div class=&quot;grid&quot;&gt;
+      &lt;label class=&quot;f full&quot;&gt;&lt;span&gt;Unidad de distancia&lt;/span&gt;&lt;div class=&quot;in&quot;&gt;&lt;select data-unit=&quot;dist&quot;&gt;&lt;option value=&quot;NM&quot;&gt;Millas náuticas (NM)&lt;/option&gt;&lt;option value=&quot;km&quot;&gt;Kilómetros (km)&lt;/option&gt;&lt;option value=&quot;SM&quot;&gt;Millas terrestres (SM)&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;/label&gt;
       &lt;label class=&quot;f&quot;&gt;&lt;span&gt;Distancia recorrida desde el origen&lt;/span&gt;&lt;div class=&quot;in&quot;&gt;&lt;input id=&quot;s_flown&quot; data-u=&quot;dist&quot; inputmode=&quot;decimal&quot; placeholder=&quot;20&quot;&gt;&lt;em data-ul=&quot;dist&quot;&gt;NM&lt;/em&gt;&lt;/div&gt;&lt;/label&gt;
       &lt;label class=&quot;f&quot;&gt;&lt;span&gt;Distancia restante al destino&lt;/span&gt;&lt;div class=&quot;in&quot;&gt;&lt;input id=&quot;s_rem&quot; data-u=&quot;dist&quot; inputmode=&quot;decimal&quot; placeholder=&quot;30&quot;&gt;&lt;em data-ul=&quot;dist&quot;&gt;NM&lt;/em&gt;&lt;/div&gt;&lt;/label&gt;
-      &lt;label class=&quot;f&quot;&gt;&lt;span&gt;Desviación lateral&lt;/span&gt;&lt;div class=&quot;in&quot;&gt;&lt;input id=&quot;s_off&quot; data-u=&quot;dist&quot; inputmode=&quot;decimal&quot; placeholder=&quot;2&quot;&gt;&lt;em data-ul=&quot;dist&quot;&gt;NM&lt;/em&gt;&lt;/div&gt;&lt;/label&gt;
-      &lt;label class=&quot;f&quot;&gt;&lt;span&gt;Estoy desviado a la&lt;/span&gt;&lt;div class=&quot;in&quot;&gt;&lt;select id=&quot;s_side&quot;&gt;&lt;option value=&quot;R&quot;&gt;Derecha&lt;/option&gt;&lt;option value=&quot;L&quot;&gt;Izquierda&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;/label&gt;
-      &lt;label class=&quot;f full&quot;&gt;&lt;span&gt;Rumbo que llevo (opcional)&lt;/span&gt;&lt;div class=&quot;in&quot;&gt;&lt;input id=&quot;s_hdg&quot; inputmode=&quot;decimal&quot; placeholder=&quot;090&quot;&gt;&lt;em&gt;°&lt;/em&gt;&lt;/div&gt;&lt;/label&gt;
+      &lt;label class=&quot;f&quot;&gt;&lt;span&gt;Conozco la desviación en&lt;/span&gt;&lt;div class=&quot;in&quot;&gt;&lt;select id=&quot;s_modo&quot;&gt;&lt;option value=&quot;d&quot;&gt;Distancia lateral&lt;/option&gt;&lt;option value=&quot;g&quot;&gt;Grados (error)&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;/label&gt;
+      &lt;label class=&quot;f&quot; id=&quot;s_fOff&quot;&gt;&lt;span&gt;Desviación lateral&lt;/span&gt;&lt;div class=&quot;in&quot;&gt;&lt;input id=&quot;s_off&quot; data-u=&quot;dist&quot; inputmode=&quot;decimal&quot; placeholder=&quot;+2 / −2&quot;&gt;&lt;em data-ul=&quot;dist&quot;&gt;NM&lt;/em&gt;&lt;button type=&quot;button&quot; class=&quot;pm&quot; data-pm=&quot;s_off&quot; aria-label=&quot;Cambiar signo&quot;&gt;±&lt;/button&gt;&lt;/div&gt;&lt;/label&gt;
+      &lt;label class=&quot;f&quot; id=&quot;s_fDeg&quot; hidden&gt;&lt;span&gt;Desviación en grados&lt;/span&gt;&lt;div class=&quot;in&quot;&gt;&lt;input id=&quot;s_deg&quot; inputmode=&quot;decimal&quot; placeholder=&quot;+6 / −6&quot;&gt;&lt;em&gt;°&lt;/em&gt;&lt;button type=&quot;button&quot; class=&quot;pm&quot; data-pm=&quot;s_deg&quot; aria-label=&quot;Cambiar signo&quot;&gt;±&lt;/button&gt;&lt;/div&gt;&lt;/label&gt;
+      &lt;label class=&quot;f&quot;&gt;&lt;span&gt;Estoy desviado a la (o usa + / −)&lt;/span&gt;&lt;div class=&quot;in&quot;&gt;&lt;select id=&quot;s_side&quot;&gt;&lt;option value=&quot;R&quot;&gt;Derecha&lt;/option&gt;&lt;option value=&quot;L&quot;&gt;Izquierda&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;/label&gt;
+      &lt;label class=&quot;f&quot;&gt;&lt;span&gt;Rumbo que llevo&lt;/span&gt;&lt;div class=&quot;in&quot;&gt;&lt;input id=&quot;s_hdg&quot; inputmode=&quot;decimal&quot; placeholder=&quot;090&quot;&gt;&lt;em&gt;°&lt;/em&gt;&lt;/div&gt;&lt;/label&gt;
     &lt;/div&gt;
     &lt;div class=&quot;res&quot;&gt;
-      &lt;div class=&quot;r big&quot;&gt;&lt;span&gt;Corrección para ir directo al destino&lt;/span&gt;&lt;b id=&quot;s_total&quot;&gt;—&lt;/b&gt;&lt;small id=&quot;s_newhdg&quot;&gt;&lt;/small&gt;&lt;/div&gt;
-      &lt;div class=&quot;r&quot;&gt;&lt;span&gt;Error de rumbo&lt;/span&gt;&lt;b id=&quot;s_te&quot;&gt;—&lt;/b&gt;&lt;/div&gt;
-      &lt;div class=&quot;r&quot;&gt;&lt;span&gt;Ángulo de cierre&lt;/span&gt;&lt;b id=&quot;s_ca&quot;&gt;—&lt;/b&gt;&lt;/div&gt;
+      &lt;div class=&quot;dos&quot;&gt;
+        &lt;div class=&quot;r&quot;&gt;&lt;span&gt;Corrección al destino&lt;/span&gt;&lt;b id=&quot;s_total&quot;&gt;—&lt;/b&gt;&lt;small class=&quot;dir&quot; id=&quot;s_totdir&quot;&gt;&lt;/small&gt;&lt;/div&gt;
+        &lt;div class=&quot;r&quot;&gt;&lt;span&gt;Nuevo rumbo&lt;/span&gt;&lt;b id=&quot;s_newhdg&quot;&gt;—&lt;/b&gt;&lt;small id=&quot;s_hdgnote&quot;&gt;&lt;/small&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;r&quot;&gt;&lt;span&gt;Error de derrota (TE)&lt;/span&gt;&lt;b id=&quot;s_te&quot;&gt;—&lt;/b&gt;&lt;/div&gt;
+      &lt;div class=&quot;r&quot;&gt;&lt;span&gt;Ángulo de cierre (CA)&lt;/span&gt;&lt;b id=&quot;s_ca&quot;&gt;—&lt;/b&gt;&lt;/div&gt;
       &lt;div class=&quot;r&quot;&gt;&lt;span&gt;Para volar paralelo&lt;/span&gt;&lt;b id=&quot;s_par&quot;&gt;—&lt;/b&gt;&lt;/div&gt;
+      &lt;div class=&quot;r&quot;&gt;&lt;span&gt;Desviación lateral&lt;/span&gt;&lt;b id=&quot;s_offr&quot;&gt;—&lt;/b&gt;&lt;/div&gt;
     &lt;/div&gt;
+    &lt;p class=&quot;note&quot; id=&quot;s_exact&quot;&gt;&lt;/p&gt;
+    &lt;svg class=&quot;chart&quot; id=&quot;s_svg&quot; viewBox=&quot;0 0 360 224&quot; role=&quot;img&quot; aria-label=&quot;Ruta prevista, posición desviada y corrección&quot;&gt;&lt;/svg&gt;
     &lt;div class=&quot;row&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;button class=&quot;btn&quot; data-clear=&quot;r160&quot;&gt;Borrar&lt;/button&gt;&lt;/div&gt;
   &lt;/div&gt;
 &lt;/section&gt;
@@ -1642,17 +1659,92 @@ function drawProfile(v){
 }
 
 /* ---------- 1:60 ---------- */
+function g160(x){const r=Math.round(x*10)/10; return f(r,Number.isInteger(r)?0:1);}
 function calc160(){
-  const fl=n(&#x27;s_flown&#x27;), rem=n(&#x27;s_rem&#x27;), off=n(&#x27;s_off&#x27;), side=$(&#x27;s_side&#x27;).value, h=n(&#x27;s_hdg&#x27;);
-  if(!ok(fl,off)||fl&lt;=0){clr([&#x27;s_total&#x27;,&#x27;s_te&#x27;,&#x27;s_ca&#x27;,&#x27;s_par&#x27;]); set(&#x27;s_newhdg&#x27;,&#x27;&#x27;); return;}
-  const corr=side===&#x27;R&#x27;?&#x27;izda&#x27;:&#x27;dcha&#x27;, sgn=side===&#x27;R&#x27;?-1:1;
-  const te=off*60/fl;
-  set(&#x27;s_te&#x27;,f(te,0)+&#x27;°&#x27;); set(&#x27;s_par&#x27;,f(te,0)+&#x27;° &#x27;+corr);
+  const grados=$(&#x27;s_modo&#x27;).value===&#x27;g&#x27;;
+  $(&#x27;s_fOff&#x27;).hidden=grados; $(&#x27;s_fDeg&#x27;).hidden=!grados;
+  const fl=nu(&#x27;s_flown&#x27;), rem=nu(&#x27;s_rem&#x27;), h=n(&#x27;s_hdg&#x27;);
+  // signo: + a la derecha, − a la izquierda (como en Vectores). Sin signo manda el selector.
+  const campo=$(grados?&#x27;s_deg&#x27;:&#x27;s_off&#x27;), txt=String(campo.value).trim();
+  if(/^[-−]/.test(txt)) $(&#x27;s_side&#x27;).value=&#x27;L&#x27;; else if(/^\+/.test(txt)) $(&#x27;s_side&#x27;).value=&#x27;R&#x27;;
+  const side=$(&#x27;s_side&#x27;).value;
+  const crudo=Math.abs(Number(txt.replace(&#x27;−&#x27;,&#x27;-&#x27;).replace(&#x27;,&#x27;,&#x27;.&#x27;))), val=txt===&#x27;&#x27;?NaN:crudo;
+  // con grados, la distancia lateral sale de la propia regla: desviación = recorrido × grados / 60
+  const off=grados? (val&lt;=20? fl*val/60 : fl*Math.tan(val*D2R)) : toI(&#x27;dist&#x27;,val);
+  const vacio=()=&gt;{clr([&#x27;s_total&#x27;,&#x27;s_te&#x27;,&#x27;s_ca&#x27;,&#x27;s_par&#x27;,&#x27;s_offr&#x27;,&#x27;s_newhdg&#x27;]); set(&#x27;s_hdgnote&#x27;,&#x27;&#x27;); set(&#x27;s_totdir&#x27;,&#x27;&#x27;); draw160(null);};
+  if(!ok(fl,off)||fl&lt;=0||off&lt;0){vacio(); set(&#x27;s_exact&#x27;,&#x27;&#x27;); return;}
+  // datos imposibles o fuera del uso de la regla
+  if(grados&amp;&amp;val&gt;=45){vacio(); set(&#x27;s_exact&#x27;,&#x27;⚠ Un error de &#x27;+g160(val)+&#x27;° no es un desvío de navegación: revisa el dato. La regla 1:60 es para desvíos pequeños.&#x27;); return;}
+  if(!grados&amp;&amp;off&gt;=fl){vacio(); set(&#x27;s_exact&#x27;,&#x27;⚠ La desviación (&#x27;+fu(&#x27;dist&#x27;,off,1)+&#x27;) no puede ser igual o mayor que lo recorrido (&#x27;+fu(&#x27;dist&#x27;,fl,1)+&#x27;). Revisa los datos: ¿has puesto grados en el campo de distancia o una unidad distinta?&#x27;); return;}
+  const corr=side===&#x27;R&#x27;?&#x27;izda&#x27;:&#x27;dcha&#x27;, sgn=side===&#x27;R&#x27;?-1:1, lado=side===&#x27;R&#x27;?&#x27;derecha&#x27;:&#x27;izquierda&#x27;;
+  // regla 1:60 para ángulos pequeños; si sale grande, el valor exacto (la regla deja de valer)
+  const teR=grados? val : off*60/fl, te=teR&lt;=20? teR : Math.atan(off/fl)*R2D;
+  const sd=side===&#x27;R&#x27;?&#x27;+&#x27;:&#x27;−&#x27;, sc=side===&#x27;R&#x27;?&#x27;−&#x27;:&#x27;+&#x27;;
+  set(&#x27;s_te&#x27;,sd+g160(te)+&#x27;° &#x27;+(side===&#x27;R&#x27;?&#x27;dcha&#x27;:&#x27;izda&#x27;)); set(&#x27;s_par&#x27;,sc+g160(te)+&#x27;° &#x27;+corr+(ok(h)?&#x27; · &#x27;+hdg(h+sgn*te):&#x27;&#x27;));
+  set(&#x27;s_offr&#x27;,sd+fu(&#x27;dist&#x27;,off,1)+&#x27; &#x27;+(side===&#x27;R&#x27;?&#x27;dcha&#x27;:&#x27;izda&#x27;));
+  let ca=NaN, tot=NaN;
   if(ok(rem)&amp;&amp;rem&gt;0){
-    const ca=off*60/rem, tot=te+ca;
-    set(&#x27;s_ca&#x27;,f(ca,0)+&#x27;°&#x27;); set(&#x27;s_total&#x27;,f(tot,0)+&#x27;° a la &#x27;+(corr===&#x27;izda&#x27;?&#x27;izquierda&#x27;:&#x27;derecha&#x27;));
-    set(&#x27;s_newhdg&#x27;,ok(h)?&#x27;Nuevo rumbo: &#x27;+hdg(h+sgn*tot)+&#x27; · paralelo: &#x27;+hdg(h+sgn*te):&#x27;&#x27;);
-  } else {set(&#x27;s_ca&#x27;,&#x27;—&#x27;); set(&#x27;s_total&#x27;,&#x27;—&#x27;); set(&#x27;s_newhdg&#x27;,ok(h)?&#x27;Paralelo: &#x27;+hdg(h+sgn*te):&#x27;&#x27;);}
+    const caR=off*60/rem; ca=caR&lt;=20? caR : Math.atan(off/rem)*R2D; tot=te+ca;
+    set(&#x27;s_ca&#x27;,sd+g160(ca)+&#x27;°&#x27;); set(&#x27;s_total&#x27;,sc+g160(tot)+&#x27;°&#x27;); set(&#x27;s_totdir&#x27;,&#x27;gira a la &#x27;+(corr===&#x27;izda&#x27;?&#x27;izquierda&#x27;:&#x27;derecha&#x27;));
+    set(&#x27;s_newhdg&#x27;,ok(h)?hdg(h+sgn*tot):&#x27;—&#x27;); set(&#x27;s_hdgnote&#x27;,ok(h)?&#x27;desde &#x27;+hdg(h):&#x27;Pon el rumbo que llevas&#x27;);
+    const teX=Math.atan(off/fl)*R2D, caX=Math.atan(off/rem)*R2D;
+    set(&#x27;s_exact&#x27;,(teR&gt;20||caR&gt;20?&#x27;⚠ Ángulo grande: la regla 1:60 deja de ser fiable y se usa el cálculo exacto. &#x27;:&#x27;&#x27;)+&#x27;Cálculo exacto (trigonometría): error &#x27;+f(teX,1)+&#x27;° + cierre &#x27;+f(caX,1)+&#x27;° = &#x27;+f(teX+caX,1)+&#x27;°. La regla 1:60 es muy buena hasta unos 20°.&#x27;);
+  } else {set(&#x27;s_ca&#x27;,&#x27;—&#x27;); set(&#x27;s_total&#x27;,&#x27;—&#x27;); set(&#x27;s_totdir&#x27;,&#x27;&#x27;); set(&#x27;s_newhdg&#x27;,&#x27;—&#x27;); set(&#x27;s_hdgnote&#x27;,&#x27;Falta la distancia restante&#x27;); set(&#x27;s_exact&#x27;,&#x27;Pon la distancia restante para saber cuánto girar para ir directo al destino.&#x27;);}
+  draw160({fl,rem:ok(rem)&amp;&amp;rem&gt;0?rem:NaN,off,te,ca,tot,side});
+}
+function draw160(v){
+  const svg=$(&#x27;s_svg&#x27;);
+  if(!v){svg.innerHTML=&#x27;&#x27;; svg.style.display=&#x27;none&#x27;; return;}
+  svg.style.display=&#x27;&#x27;;
+  const W=360, sg=v.side===&#x27;R&#x27;?1:-1, y0=sg&gt;0?50:160, A=[30,y0], B=[W-30,y0];
+  const hayRem=Number.isFinite(v.rem), tot=hayRem?v.fl+v.rem:v.fl*1.6;
+  const px=A[0]+(B[0]-A[0])*v.fl/tot;
+  // desviación exagerada para que se vea (las cifras son las reales)
+  const dy=Math.max(28,Math.min(96,(px-A[0])*Math.tan(Math.min(v.te,40)*D2R)*3));
+  const P=[px,y0+sg*dy];
+  const ang=(p,q)=&gt;Math.atan2(q[1]-p[1],q[0]-p[0]);
+  const F=x=&gt;x.toFixed(1);
+  const arc=(c,r,a1,a2,col)=&gt;{const p1=[c[0]+r*Math.cos(a1),c[1]+r*Math.sin(a1)],p2=[c[0]+r*Math.cos(a2),c[1]+r*Math.sin(a2)];
+    let d=a2-a1; while(d&gt;Math.PI)d-=2*Math.PI; while(d&lt;-Math.PI)d+=2*Math.PI;
+    return `&lt;path d=&quot;M${F(p1[0])},${F(p1[1])} A${r},${r} 0 0 ${d&gt;0?1:0} ${F(p2[0])},${F(p2[1])}&quot; fill=&quot;none&quot; stroke=&quot;${col}&quot; stroke-width=&quot;2.4&quot;/&gt;`;};
+  const txt=(x,y,t,col,anc,sz)=&gt;`&lt;text x=&quot;${F(x)}&quot; y=&quot;${F(y)}&quot; text-anchor=&quot;${anc||&#x27;middle&#x27;}&quot; font-size=&quot;${sz||11}&quot; font-weight=&quot;700&quot; fill=&quot;${col}&quot; stroke=&quot;var(--card)&quot; stroke-width=&quot;3&quot; paint-order=&quot;stroke&quot;&gt;${t}&lt;/text&gt;`;
+  const flecha=(p,q,col)=&gt;{const a=ang(p,q),h=9,e=[q[0]-Math.cos(a)*7,q[1]-Math.sin(a)*7];
+    return `&lt;line x1=&quot;${F(p[0])}&quot; y1=&quot;${F(p[1])}&quot; x2=&quot;${F(e[0]-Math.cos(a)*5)}&quot; y2=&quot;${F(e[1]-Math.sin(a)*5)}&quot; stroke=&quot;${col}&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot;/&gt;`+
+      `&lt;path d=&quot;M${F(e[0])},${F(e[1])} L${F(e[0]-h*Math.cos(a-0.38))},${F(e[1]-h*Math.sin(a-0.38))} L${F(e[0]-h*Math.cos(a+0.38))},${F(e[1]-h*Math.sin(a+0.38))} Z&quot; fill=&quot;${col}&quot;/&gt;`;};
+  const aR=ang(A,P);
+  let g=&#x27;&#x27;;
+  // ruta prevista y distancias (al otro lado de la desviación)
+  g+=`&lt;line x1=&quot;${A[0]}&quot; y1=&quot;${y0}&quot; x2=&quot;${B[0]}&quot; y2=&quot;${y0}&quot; stroke=&quot;var(--muted)&quot; stroke-width=&quot;1.6&quot; stroke-dasharray=&quot;6 5&quot;/&gt;`;
+  g+=`&lt;line x1=&quot;${F(P[0])}&quot; y1=&quot;${y0-6}&quot; x2=&quot;${F(P[0])}&quot; y2=&quot;${y0+6}&quot; stroke=&quot;var(--muted)&quot; stroke-width=&quot;1.6&quot;/&gt;`;
+  const yl=y0-sg*11+4, dPB=Math.hypot(B[0]-P[0],B[1]-P[1]);
+  g+=txt((A[0]+P[0])/2,yl,&#x27;Recorrido &#x27;+fu(&#x27;dist&#x27;,v.fl,0),&#x27;var(--muted)&#x27;);
+  if(hayRem) g+=txt((P[0]+B[0])/2,yl,&#x27;Faltan &#x27;+fu(&#x27;dist&#x27;,v.rem,0),&#x27;var(--muted)&#x27;);
+  g+=txt(A[0],y0-sg*31+4,&#x27;Salida&#x27;,&#x27;var(--ink)&#x27;,&#x27;start&#x27;,11.5);
+  g+=txt(B[0],y0-sg*31+4,&#x27;Destino&#x27;,&#x27;var(--gnd)&#x27;,&#x27;end&#x27;,11.5);
+  // desplazamiento lateral
+  g+=`&lt;line x1=&quot;${F(P[0])}&quot; y1=&quot;${y0}&quot; x2=&quot;${F(P[0])}&quot; y2=&quot;${F(P[1])}&quot; stroke=&quot;var(--ink)&quot; stroke-width=&quot;1.2&quot; stroke-dasharray=&quot;3 3&quot;/&gt;`;
+  g+=txt(P[0]-7,(y0+P[1])/2+4,fu(&#x27;dist&#x27;,v.off,1),&#x27;var(--ink)&#x27;,&#x27;end&#x27;,11.5);
+  // paralela y prolongación de la derrota real
+  g+=`&lt;line x1=&quot;${F(P[0])}&quot; y1=&quot;${F(P[1])}&quot; x2=&quot;${F(P[0]+64)}&quot; y2=&quot;${F(P[1])}&quot; stroke=&quot;var(--muted)&quot; stroke-width=&quot;1&quot; stroke-dasharray=&quot;2 3&quot;/&gt;`;
+  g+=`&lt;line x1=&quot;${F(P[0])}&quot; y1=&quot;${F(P[1])}&quot; x2=&quot;${F(P[0]+Math.cos(aR)*64)}&quot; y2=&quot;${F(P[1]+Math.sin(aR)*64)}&quot; stroke=&quot;var(--warn)&quot; stroke-width=&quot;1&quot; stroke-dasharray=&quot;2 3&quot; opacity=&quot;.7&quot;/&gt;`;
+  // derrota real y nueva derrota
+  g+=flecha(A,P,&#x27;var(--warn)&#x27;);
+  if(hayRem) g+=flecha(P,B,&#x27;var(--gnd)&#x27;);
+  // ángulos
+  g+=arc(A,40,0,aR,&#x27;var(--warn)&#x27;);
+  if(hayRem){ g+=arc(B,Math.min(44,dPB*0.45),Math.PI,ang(B,P),&#x27;var(--gnd)&#x27;); g+=arc(P,Math.min(28,dPB*0.3),aR,ang(P,B),&#x27;var(--accent)&#x27;); }
+  // puntos y avión
+  g+=`&lt;circle cx=&quot;${A[0]}&quot; cy=&quot;${y0}&quot; r=&quot;5&quot; fill=&quot;var(--ink)&quot;/&gt;`;
+  g+=`&lt;circle cx=&quot;${B[0]}&quot; cy=&quot;${y0}&quot; r=&quot;6.5&quot; fill=&quot;var(--card)&quot; stroke=&quot;var(--gnd)&quot; stroke-width=&quot;2.5&quot;/&gt;&lt;circle cx=&quot;${B[0]}&quot; cy=&quot;${y0}&quot; r=&quot;2&quot; fill=&quot;var(--gnd)&quot;/&gt;`;
+  g+=`&lt;g transform=&quot;translate(${F(P[0])} ${F(P[1])}) rotate(${F(aR*R2D+90)}) scale(1.15)&quot;&gt;&lt;path d=&quot;M0,-9 L2.2,-3 L10,1.5 L10,3.5 L2.2,2.5 L1.6,7.5 L4.5,9.5 L4.5,11 L0,10 L-4.5,11 L-4.5,9.5 L-1.6,7.5 L-2.2,2.5 L-10,3.5 L-10,1.5 L-2.2,-3 Z&quot; fill=&quot;var(--warn)&quot; stroke=&quot;var(--card)&quot; stroke-width=&quot;1&quot;/&gt;&lt;/g&gt;`;
+  // leyenda
+  const sd=v.side===&#x27;R&#x27;?&#x27;+&#x27;:&#x27;−&#x27;, sc=v.side===&#x27;R&#x27;?&#x27;−&#x27;:&#x27;+&#x27;;
+  const it=[[&#x27;var(--warn)&#x27;,&#x27;Error &#x27;+sd+g160(v.te)+&#x27;°&#x27;]];
+  if(hayRem){ it.push([&#x27;var(--gnd)&#x27;,&#x27;Cierre &#x27;+sd+g160(v.ca)+&#x27;°&#x27;]); it.push([&#x27;var(--accent)&#x27;,&#x27;Girar &#x27;+sc+g160(v.tot)+&#x27;° &#x27;+(v.side===&#x27;R&#x27;?&#x27;izda&#x27;:&#x27;dcha&#x27;)]); }
+  let lx=W/2-it.length*58; const ly=sg&gt;0?200:16;
+  it.forEach(([c,t])=&gt;{g+=`&lt;rect x=&quot;${F(lx)}&quot; y=&quot;${ly-8}&quot; width=&quot;12&quot; height=&quot;4&quot; rx=&quot;2&quot; fill=&quot;${c}&quot;/&gt;`+`&lt;text x=&quot;${F(lx+17)}&quot; y=&quot;${ly-2}&quot; font-size=&quot;11.5&quot; font-weight=&quot;800&quot; fill=&quot;${c}&quot;&gt;${t}&lt;/text&gt;`; lx+=116;});
+  g+=`&lt;text x=&quot;${W-4}&quot; y=&quot;220&quot; text-anchor=&quot;end&quot; font-size=&quot;9&quot; fill=&quot;var(--muted)&quot;&gt;Desviación exagerada en el dibujo&lt;/text&gt;`;
+  svg.innerHTML=g;
 }
 
 /* ---------- Conversiones ---------- */
@@ -1721,6 +1813,12 @@ const sc=store.get(&#x27;c_cat&#x27;); if(sc&amp;&amp;CONV[sc]) cat.value=sc;
 fillUnits();
 function recalcAll(){ refreshUnitLabels(); dPlaceholders(); Object.values(calcs).forEach(fn=&gt;fn()); }
 document.querySelectorAll(&#x27;select[data-unit]&#x27;).forEach(sel=&gt;sel.addEventListener(&#x27;change&#x27;,()=&gt;{ setUnit(sel.dataset.unit,sel.value); recalcAll(); }));
+document.querySelectorAll(&#x27;[data-pm]&#x27;).forEach(b=&gt;b.addEventListener(&#x27;click&#x27;,()=&gt;{ // cambia el signo (en el móvil a veces no hay tecla −)
+  const el=$(b.dataset.pm), t=String(el.value).trim().replace(/^[+\-−]/,&#x27;&#x27;);
+  const neg=$(&#x27;s_side&#x27;).value!==&#x27;L&#x27;;
+  el.value=(neg?&#x27;-&#x27;:&#x27;+&#x27;)+(t||&#x27;&#x27;);
+  el.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true}));
+}));
 document.querySelectorAll(&#x27;[data-preset]&#x27;).forEach(b=&gt;b.addEventListener(&#x27;click&#x27;,()=&gt;{ const P=PRESETS[b.dataset.preset]; for(const k in P) setUnit(k,P[k]); recalcAll(); }));
 $(&#x27;da_leig&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{ $(&#x27;da_elev&#x27;).value=String(Math.round(fromI(&#x27;alt&#x27;,1083))); store.set(&#x27;v_da_elev&#x27;,$(&#x27;da_elev&#x27;).value); calcDA(); });
 refreshUnitLabels();
