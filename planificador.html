@@ -28,8 +28,9 @@ var TEMAS={
  arena:{n:'Arena',l:['#9a6526','#f3e6d0','#4a3820','#f6f0e5','#e3d4bb','#6f6047','#2e2414'],d:['#e0a85a','#3a2c17','#2e2414','#17120b','#3a2f20','#b3a48b','#f1e9dc','#241c12']},
  burdeos:{n:'Burdeos',l:['#A3263A','#F6DDE0','#4A1420','#F7EAEB','#E8CBCE','#6E4F55','#2A1418'],d:['#ff8aa3','#3d1a24','#3a1420','#170b0f','#3d1f2a','#b8959f','#f3e4e8','#26121a']}
 };
-function lsG(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
-function lsS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var MEMLS={};
+function lsG(k,d){try{var v=localStorage.getItem(k);if(v!==null&&v!=='')return v}catch(e){}return (k in MEMLS)?MEMLS[k]:d}
+function lsS(k,v){MEMLS[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
 function oscuroSistema(){return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
 // Devuelve la paleta efectiva: {dark, accent, soft, panel, bg, line, muted, ink, card}
 function paleta(){
