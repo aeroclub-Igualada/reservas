@@ -270,7 +270,7 @@ body[data-tema=gris]{--accent:#3F5B7A;--accent-ink:#fff;--soft:#E3E9F0;--panel:#
 .logo-top{width:30px;height:30px;vertical-align:middle;margin-right:8px;filter:brightness(0) invert(1)}
 .wmk{position:fixed;left:50%;top:56%;width:min(86vw,420px);transform:translate(-50%,-50%);opacity:.08;pointer-events:none;z-index:0}
 .wrap{position:relative;z-index:1}
-</style><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin></head><body data-tema="verde">
+.parte+.parte.herr{padding-top:0}.parte.herr button{display:flex;align-items:center;justify-content:center;gap:6px}.parte.herr button svg{width:16px;height:16px;flex:none}</style><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin></head><body data-tema="verde">
 <div id="carga"><img alt=""><span>Cargando…</span></div>
 <style>#carga{position:fixed;inset:0;z-index:9999;background:#edf1f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#5b6b7c;font:500 15px system-ui,-apple-system,'Segoe UI',sans-serif;transition:opacity .25s}#carga img{width:96px;height:96px;object-fit:contain;opacity:.9}#carga img:not([src]){visibility:hidden}#carga img.blanco{filter:brightness(0);opacity:.8}#carga span{animation:cpul 1.4s ease-in-out infinite}#carga.fuera{opacity:0;pointer-events:none}@keyframes cpul{50%{opacity:.45}}@media(prefers-color-scheme:dark){#carga{background:#0a1520;color:#8fa3b8}#carga img{filter:brightness(0) invert(1);opacity:.8}}</style>
 <script>(function(){var c=document.getElementById('carga'),hecho=false,ob;function fin(){if(hecho)return;hecho=true;if(ob)ob.disconnect();c.classList.add('fuera');setTimeout(function(){c.remove()},300)}
@@ -506,7 +506,10 @@ const chipEst=s=>({ok:'<span class="chip ok">Logrado</span>',pr:'<span class="ch
 const typ=t=>`<span class="typ ${t==='dm'?'dm':t==='solo'?'so':'ex'}">${TIPOS[t]}</span>`;
 function demoBar(){return ''}
 function topBar(title,extra){const u=me();return `<div class="top"><b><img src="${LOGO}" class="logo-top" alt="">${title.replace('Aeroclub · ','<span class="hs">Aeroclub ·&nbsp;</span>')}</b><div class="r">${extra||''}<button class="gearb" data-act="prefs" aria-label="Preferencias" title="Preferencias"><span class="gear"></span></button><button class="pill" data-act="salir" title="${esc(u.nombre)}">${esc(nombre1(u.nombre))} · salir</button></div></div>`}
-const parteBar=()=>`<div class="parte">${[['logbook','Mi logbook'],...((CUENTA&&(CUENTA.rol==='admin'||CUENTA.reservas!==false))?[['reservas','Reservas']]:[]),['escuela','Escuela']].map(([k,t])=>`<button class="${S.parte===k?'on':''}" data-act="parte" data-v="${k}">${t}</button>`).join('')}</div>`;
+/*HERR-v1*/
+const herrOk=k=>!!CUENTA&&(CUENTA.rol==='admin'||CUENTA[k]!==false);
+const herrBar=()=>{const b=[herrOk('planificador')?'<button data-act="ir-plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Planificador</button>':'',herrOk('computador')?'<button data-act="ir-comp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v4.5"/></svg>Computador</button>':''].join('');return b?'<div class="parte herr">'+b+'</div>':''};
+const parteBar=()=>`<div class="parte">${[['logbook','Mi logbook'],...((CUENTA&&(CUENTA.rol==='admin'||CUENTA.reservas!==false))?[['reservas','Reservas']]:[]),['escuela','Escuela']].map(([k,t])=>`<button class="${S.parte===k?'on':''}" data-act="parte" data-v="${k}">${t}</button>`).join('')}</div>`+herrBar();
 function toast(t){S.toast=t;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast='';render()},3800)}
 
 /* ---------- entrada ---------- */
@@ -518,7 +521,7 @@ function vLogin(){return '<p class="cargando">Cargando la escuela…</p>'}
 function vAlumno(){
   const u=me(),al=u.id;
   const items=[['inicio','Inicio'],['diario','Diario'],['formacion','Formación'],['ficha','Mi ficha']];
-  let h=topBar('Aeroclub · Escuela <span class="badge-al">Alumno</span>');
+  let h=topBar('Aeroclub · Escuela <span class="badge-al">Alumno</span>')+herrBar();
   h+=`<div class="wrap">`+({inicio:aInicio,diario:aDiario,formacion:aFormacion,horas:aHoras,ficha:al=>`<div class="row"><h2>Mi ficha</h2><span class="sm">${esc(U(al).al.matricula||'')}</span></div>`+fichaDatos(al,'alumno')}[S.view]||aInicio)(al)+`</div>`;
   return h+nav(items);
 }
@@ -889,6 +892,8 @@ const act={
  'salir-ok':()=>{S.modal=null;try{API.signOut()}catch(x){}setTimeout(()=>location.replace('index.html'),300)},
  _reset:()=>{if(S.confirm!=='reset'){S.confirm='reset';return toast('Pulsa otra vez «Reiniciar datos» para volver a los datos de ejemplo.')}S.confirm=null;DB=semilla();save();S.user=null;S.modal=null;try{sessionStorage.removeItem(KEY+'_u')}catch(x){}toast('Datos de ejemplo restaurados.')},
  view:e=>{S.view=e.dataset.v;S.anotar=null;S.f=null;S.sel=null;S.vsel=null;S.nota=null;S.edit=null;render();window.scrollTo(0,0)},
+ 'ir-plan':()=>{location.href='planificador.html'},
+ 'ir-comp':()=>{location.href='computador.html'},
  parte:e=>{const v=e.dataset.v;if(v==='escuela'){S.view='inicio';S.sel=null;S.vsel=null;render();window.scrollTo(0,0);return}irA(v)},
  ficha:e=>{S.anotar=null;S.f=null;S.sel=+e.dataset.id;S.vsel=null;S.edit=null;S.tab=esPrincipal()?'Datos':'Progreso';if(me().instructor&&me().rol!=='principal')S.view='alumnos';render();window.scrollTo(0,0)},
  'cerrar-ficha':()=>{S.anotar=null;S.f=null;S.sel=null;S.vsel=null;render();window.scrollTo(0,0)},
@@ -937,9 +942,9 @@ const act={
      return API.crearCuenta(em).then(est=>toast(nom+' dado de alta como alumno de '+UN(+f.instructor).nombre+'. Le hemos enviado un correo a '+em+' para crear su contraseña.'),e=>toast(nom+' está dado de alta, pero no se ha podido enviar el correo ('+(e.code||'error')+').'))})},
  baja:e=>{const al=+e.dataset.al;if(S.confirm!=='bj'+al){S.confirm='bj'+al;render.keep=true;return render()}S.confirm=null;const a=U(al),m=document.getElementById('bm');a.al.estado='baja';a.al.bajaFecha=today();a.al.bajaMotivo=m?m.value.trim():'';a.activo=false;
    DB.clases=DB.clases.filter(c=>!(c.alumno===al&&c.fecha>=today()));const em=String(a.email||'').toLowerCase();
-   save(em?[{op:'set',col:'cuentas',id:em,data:{email:em,usuario_id:al,rol:'socio',activo:false,reservas:false,escuela:'alumno'}}]:[]);render.keep=true;toast(a.nombre+' dado de baja. La escuela conserva su expediente.')},
+   save(em?[{op:'set',col:'cuentas',id:em,data:{email:em,usuario_id:al,rol:'socio',activo:false,reservas:false,escuela:'alumno',planificador:a.planificador!==false,computador:a.computador!==false}}]:[]);render.keep=true;toast(a.nombre+' dado de baja. La escuela conserva su expediente.')},
  reactivar:e=>{const a=U(+e.dataset.al);a.al.estado='formacion';delete a.al.bajaFecha;delete a.al.bajaMotivo;a.activo=true;const em=String(a.email||'').toLowerCase();
-   save(em?[{op:'set',col:'cuentas',id:em,data:{email:em,usuario_id:a.id,rol:'socio',activo:true,reservas:false,escuela:'alumno'}}]:[]);render.keep=true;toast(a.nombre+' vuelve a estar en formación.')},
+   save(em?[{op:'set',col:'cuentas',id:em,data:{email:em,usuario_id:a.id,rol:'socio',activo:true,reservas:false,escuela:'alumno',planificador:a.planificador!==false,computador:a.computador!==false}}]:[]);render.keep=true;toast(a.nombre+' vuelve a estar en formación.')},
  'borrar-alumno':e=>{const al=+e.dataset.al;if(!puedeGestionar(al))return;if(DB.vuelos.some(v=>v.alumno===al))return toast('Tiene vuelos anotados en los aviones del club: no se puede borrar. Dale de baja: la escuela conserva su expediente.');if(S.confirm!=='ba'+al){S.confirm='ba'+al;render.keep=true;return render()}S.confirm=null;const n=UN(al).nombre;
    const emB=String((U(al)||{}).email||'').toLowerCase();DB.usuarios=DB.usuarios.filter(u=>u.id!==al);['vuelos','paquetes','ajustes','clases','comentarios'].forEach(k=>DB[k]=DB[k].filter(x=>x.alumno!==al));delete DB.progreso[al];delete DB.teorico[al];
    save(emB?[{op:'delete',col:'cuentas',id:emB}]:[]);S.sel=null;S.vsel=null;toast(n+' borrado de la escuela.');window.scrollTo(0,0)},
@@ -961,7 +966,7 @@ const act={
    const sal=saldo(a.id),res=!!f.reservas,av=+f.avion,em=String(a.email||'').toLowerCase(),ou=raw('usuarios').get(String(a.id))||{};
    a.al.estado='piloto';a.al.licencia=f.licencia.trim();a.al.examen=f.fecha;a.al.suelta=null;
    DB.clases=DB.clases.filter(c=>!(c.alumno===a.id&&c.fecha>=today()));
-   const ex=[{op:'set',col:'cuentas',id:em,data:{email:em,usuario_id:a.id,rol:'socio',activo:true,reservas:res}},
+   const ex=[{op:'set',col:'cuentas',id:em,data:{email:em,usuario_id:a.id,rol:'socio',activo:true,reservas:res,planificador:a.planificador!==false,computador:a.computador!==false}},
      {op:'set',col:'usuarios',id:String(a.id),data:Object.assign({},ou,{alumno:false,reservas:res,aviones:res&&av?[av]:[],activo:true})},
      {op:'set',col:'usuarios_privado',id:String(a.id),data:{id:a.id,licencia_num:a.al.licencia,medico_caduca:a.al.medico||null,licencia_caduca:null}}];
    if(res&&av&&sal>0)ex.push({op:'set',col:'bonos',id:String(nid()),data:{id:0,usuario_id:a.id,avion_id:av,minutos:sal,fecha:today(),tipo:'adicional',nota:'Horas pasadas de la escuela ('+hmTxt(sal)+')'}});

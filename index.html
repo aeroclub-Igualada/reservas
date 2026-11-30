@@ -147,7 +147,7 @@ tr.off td{opacity:.5;text-decoration:line-through}
 .pick:disabled{cursor:default;opacity:.6}
 .pick i{font-style:normal;font-size:.66rem;font-weight:600;margin-top:3px}
 textarea{min-height:70px}
-</style>
+.parte+.parte.herr{padding-top:0}.parte.herr button{display:flex;align-items:center;justify-content:center;gap:6px}.parte.herr button svg{width:16px;height:16px;flex:none}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -215,7 +215,7 @@ const ICON={perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7
 const FIREBASE_CONFIG={apiKey:"AIzaSyDk3br7XYabu5-SbPgq1IN77vVg-Ji7luo",authDomain:"reservas-aeroclub.firebaseapp.com",projectId:"reservas-aeroclub",storageBucket:"reservas-aeroclub.firebasestorage.app",messagingSenderId:"240046395578",appId:"1:240046395578:web:7f5382ddf1501635683283"};
 const FB_VERSION='10.12.2';
 const COLS=['aviones','reservas','bloqueos','vuelos','bonos','ajustes','historial','calibraciones'];
-const U_PUB=['id','nombre','email','rol','sp','idioma','activo','ultimo_vuelo_ms','reservas','aviones','alumno','instructor'],U_PRIV=['id','licencia_caduca','medico_caduca','licencia_num'],U_ADM=['id','recencia_meses'];
+const U_PUB=['id','nombre','email','rol','sp','idioma','activo','ultimo_vuelo_ms','reservas','aviones','alumno','instructor','planificador','computador'],U_PRIV=['id','licencia_caduca','medico_caduca','licencia_num'],U_ADM=['id','recencia_meses'];
 const vacio=()=>({aviones:[],usuarios:[],suelto:[],reservas:[],bloqueos:[],vuelos:[],bonos:[],ajustes:[],historial:[],calibraciones:[],registro:[],estadisticas:[]});
 let DB=vacio();
 const RAW={};let API=null,UNSUB=[],CUENTA=null,PENDIENTES=new Set();
@@ -248,7 +248,7 @@ function save(){
   if(adm){
     diff('usuarios_privado',DB.usuarios.map(u=>pick(u,U_PRIV)),x=>x.id);
     diff('usuarios_admin',DB.usuarios.map(u=>pick(u,U_ADM)),x=>x.id);
-    diff('cuentas',DB.usuarios.filter(u=>u.email).map(u=>({email:u.email.toLowerCase(),usuario_id:u.id,rol:u.rol,activo:u.activo!==false,reservas:u.reservas!==false,escuela:u.alumno?'alumno':undefined})),x=>x.email);
+    diff('cuentas',DB.usuarios.filter(u=>u.email).map(u=>({email:u.email.toLowerCase(),usuario_id:u.id,rol:u.rol,activo:u.activo!==false,reservas:u.reservas!==false,escuela:u.alumno?'alumno':undefined,planificador:u.planificador!==false,computador:u.computador!==false})),x=>x.email);
   }else{const yo=DB.usuarios.find(u=>u.id===S.user);if(yo)diff('usuarios_privado',[pick(yo,U_PRIV)],x=>x.id)}
   if(!ops.length)return Promise.resolve({ok:true});
   regOps(ops);
@@ -301,7 +301,7 @@ function regDescribir(col,o,n){
     {const c=camb().filter(k=>k!=='ultimo_vuelo_ms');if(!c.length)return null;
      if(cambio('activo'))return ['Pilotos',(n.activo===false?'Baja de ':'Reactivado ')+n.nombre];
      if(cambio('aviones'))return ['Pilotos','Aviones de '+n.nombre+': '+((n.aviones||[]).map(mat).join(', ')||'ninguno')];
-     const t={nombre:'nombre',email:'correo',rol:'rol',sp:'safety pilot',idioma:'idioma',reservas:'acceso a reservas'};
+     const t={nombre:'nombre',email:'correo',rol:'rol',sp:'safety pilot',idioma:'idioma',reservas:'acceso a reservas',planificador:'acceso al planificador',computador:'acceso al computador'};
      return ['Pilotos','Ficha de '+n.nombre+' modificada: '+c.map(k=>(t[k]||k)+(k==='rol'?' → '+(n.rol==='admin'?'administrador':'socio'):k==='sp'?(n.sp?' sí':' no'):'')).join(', ')]}
   case 'usuarios_privado':
     if(!o||!n)return null;
@@ -517,11 +517,14 @@ function vLogin(){
    <p class="sm">Si es tu primera vez, el administrador te habrá enviado un correo para crear tu contraseña. Mira también en la carpeta de spam.</p></form>
    <p class="sm" style="text-align:center">Tus datos se usan solo para gestionar la flota del club.</p></div>`;
 }
+/*HERR-v1*/
+const herrOk=k=>isAdmin()||(me()&&me()[k]!==false);
+function herrBar(){const b=[herrOk('planificador')?'<button data-act="ir-plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Planificador</button>':'',herrOk('computador')?'<button data-act="ir-comp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v4.5"/></svg>Computador</button>':''].join('');return b?'<div class="parte herr">'+b+'</div>':''}
 function top(){
   return `<div class="top"><b><img src="${LOGO}" alt="" class="logo-top">Aeroclub · Reservas</b><div class="r">
   ${isAdmin()?`<button class="pill ${S.modo==='socio'?'on':''}" data-act="modo" data-v="socio">Socio</button><button class="pill ${S.modo==='admin'?'on':''}" data-act="modo" data-v="admin">Administrador</button>`:''}
   <button class="pill" data-act="logout">${esc(me().nombre.split(' ')[0])} · salir</button></div></div>
-  <div class="parte"><button data-act="ir-logbook">Mi logbook</button><button class="on">${verEscuela()?'Reservas':'Reservas del club'}</button>${verEscuela()?'<button data-act="ir-escuela">Escuela</button>':''}</div>
+  <div class="parte"><button data-act="ir-logbook">Mi logbook</button><button class="on">${verEscuela()?'Reservas':'Reservas del club'}</button>${verEscuela()?'<button data-act="ir-escuela">Escuela</button>':''}</div>${herrBar()}
 `;
 }
 function nav(){
@@ -945,6 +948,7 @@ function aSocios(){
     ${baja?'':sel.rol==='admin'?'':`<span class="lbl">Aviones del club</span>${sel.reservas!==false
       ?`<button class="btn ghost" data-act="tog-reservas" data-id="${sel.id}">${S.confirm==='r'+sel.id?'Pulsa otra vez para confirmar':'Quitar acceso a los aviones del club'}</button><span class="sm">Para quien deja de volar los aviones del club (por ejemplo, porque se ha comprado el suyo). Ya no verá Reservar ni Volar y se cancelan sus reservas futuras. Sigue siendo socio y sigue usando su logbook.</span>`
       :`<div class="msg info">Solo logbook: no tiene acceso a los aviones del club.</div><button class="btn ghost" data-act="tog-reservas" data-id="${sel.id}">Devolver acceso a los aviones del club</button>`}`}
+    ${baja||sel.rol==='admin'?'':`<span class="lbl">Herramientas de vuelo</span><div class="chips"><button class="${sel.planificador!==false?'on':''}" data-act="tog-herr" data-k="planificador" data-id="${sel.id}">${sel.planificador!==false?'✓ ':''}Planificador</button><button class="${sel.computador!==false?'on':''}" data-act="tog-herr" data-k="computador" data-id="${sel.id}">${sel.computador!==false?'✓ ':''}Computador</button></div><span class="sm">Toca para dar o quitar el acceso. Los administradores los ven siempre.</span>`}
     ${baja?'':`<button class="btn sm ghost" data-act="reinvitar" data-id="${sel.id}">Reenviar invitación (correo para crear contraseña)</button>`}
     <span class="lbl">Baja del club</span>
     ${baja?`<div class="msg info">De baja del club: no puede entrar en la app. Sus vuelos, saldo, movimientos y su logbook personal se conservan.</div><button class="btn ghost" data-act="ver-logbook-baja" data-id="${sel.id}">Ver y descargar su logbook (PDF o Excel)</button><button class="btn ghost" data-act="reactivar-piloto" data-id="${sel.id}">Dar de alta de nuevo</button>`:sel.id===S.user?'<span class="sm">No puedes darte de baja a ti mismo.</span>':`<button class="btn danger" data-act="baja-piloto" data-id="${sel.id}">${S.confirm==='u'+sel.id?'Pulsa otra vez para confirmar la baja del club':'Dar de baja del club'}</button><span class="sm">Para quien deja de ser socio. Pierde el acceso a toda la app (reservas y logbook) y se cancelan sus reservas futuras. Sus datos se conservan: si lo pide, puedes descargarle su logbook en PDF.</span>`}</div>`;
@@ -985,7 +989,7 @@ function aAviones(){
 function modalAlta(){
   const f=S.modal;
   return `<h3>Alta de socio</h3>
-  <div class="field acceso"><label>Acceso a la app</label><div class="chips"><button class="on" disabled>✓ Logbook (todos los socios)</button><button class="${f.reservas!==false?'on':''}" data-act="alta-reservas">${f.reservas!==false?'✓ ':''}Reservas de aviones del club</button></div><span class="sm">Quita «Reservas» a quien no vuela los aviones del club (avión propio, ya no vuela…): solo verá su logbook. Se puede cambiar cuando quieras desde su ficha.</span></div>
+  <div class="field acceso"><label>Acceso a la app</label><div class="chips"><button class="on" disabled>✓ Logbook (todos los socios)</button><button class="${f.reservas!==false?'on':''}" data-act="alta-reservas">${f.reservas!==false?'✓ ':''}Reservas de aviones del club</button><button class="${f.planificador!==false?'on':''}" data-act="alta-herr" data-k="planificador">${f.planificador!==false?'✓ ':''}Planificador de vuelo</button><button class="${f.computador!==false?'on':''}" data-act="alta-herr" data-k="computador">${f.computador!==false?'✓ ':''}Computador de vuelo</button></div><span class="sm">Quita «Reservas» a quien no vuela los aviones del club (avión propio, ya no vuela…): solo verá su logbook. Se puede cambiar cuando quieras desde su ficha.</span></div>
   <div class="two"><div class="field"><label>Nombre</label><input data-m="nombre" value="${esc(f.nombre)}"></div><div class="field"><label>Correo</label><input type="email" data-m="email" value="${esc(f.email)}"></div></div>
   <div class="two"><div class="field"><label>Rol</label><select data-m="rol"><option value="socio" ${f.rol==='socio'?'selected':''}>Socio</option><option value="admin" ${f.rol==='admin'?'selected':''}>Administrador</option></select></div>
   <div class="field"><label>Safety pilot</label><select data-m="sp"><option value="">No</option><option value="1" ${f.sp?'selected':''}>Sí, puede ir de safety pilot</option></select></div></div>
@@ -1256,6 +1260,10 @@ wkdia:e=>{if(S.modo==='admin')return;S.day=e.dataset.v;S.rv='dia';S.view='calend
     save();toast(quita?u.nombre+' ya no ve el '+A(aid).matricula+'.'+(n?' '+n+' reserva(s) cancelada(s).':''):u.nombre+' ya puede reservar y volar el '+A(aid).matricula+'.')},
   'ir-logbook':()=>{try{localStorage.setItem('aeroclub_parte_'+(S.email||'').toLowerCase(),'logbook')}catch(e){}location.href='logbook.html'},
   'ir-escuela':()=>{try{localStorage.setItem('aeroclub_parte_'+(S.email||'').toLowerCase(),'escuela')}catch(e){}location.href='escuela.html'},
+  'alta-herr':e=>{const k=e.dataset.k;S.modal[k]=S.modal[k]===false;render()},
+  'tog-herr':e=>{const u=U(+e.dataset.id),k=e.dataset.k,n=k==='planificador'?'Planificador':'Computador';u[k]=u[k]===false;save();toast(u[k]?u.nombre+' ya puede usar el '+n+'.':u.nombre+' ya no ve el '+n+'.')},
+  'ir-plan':()=>{location.href='planificador.html'},
+  'ir-comp':()=>{location.href='computador.html'},
   'alta-reservas':()=>{S.modal.reservas=S.modal.reservas===false;if(S.modal.reservas===false){S.modal.bono='';S.modal.sueltos=[];S.modal.sp='';S.modal.rec=''}else{S.modal.avs=avionesActivos().map(a=>a.id);S.modal.bono=''}render()},
   'alta-av':e=>{const id=+e.dataset.id,l=S.modal.avs;const i=l.indexOf(id);if(i>=0){l.splice(i,1);S.modal.sueltos=S.modal.sueltos.filter(x=>x!==id);if(String(S.modal.bono).startsWith(id+':'))S.modal.bono=''}else l.push(id);render()},
   'tog-reservas':e=>{const id=+e.dataset.id,u=U(id);
@@ -1267,7 +1275,7 @@ wkdia:e=>{if(S.modo==='admin')return;S.day=e.dataset.v;S.rv='dia';S.view='calend
   alta:()=>{S.modal={kind:'alta',reservas:true,nombre:'',email:'',rol:'socio',sp:'',sueltos:[],avs:avionesActivos().map(a=>a.id),lic:'',med:'',bono:'',bonoFecha:today(),rec:''};render()},
   'alta-suelto':e=>{const id=+e.dataset.id,l=S.modal.sueltos;const i=l.indexOf(id);if(i>=0)l.splice(i,1);else l.push(id);render()},
   'guardar-alta':()=>{const f=S.modal;if(!f.nombre.trim()||!/^\S+@\S+\.\S+$/.test(f.email.trim()))return toast('Pon nombre y un correo válido.');if(DB.usuarios.some(u=>(u.email||'').toLowerCase()===f.email.trim().toLowerCase()))return toast('Ya hay un socio con ese correo.');
-    const id=nid();DB.usuarios.push({id,nombre:f.nombre.trim(),email:f.email.trim().toLowerCase(),rol:f.rol,sp:!!f.sp,idioma:'ca',reservas:f.reservas!==false,aviones:f.reservas!==false?f.avs.slice():[],licencia_caduca:f.lic||null,medico_caduca:f.med||null,recencia_meses:f.rec?+f.rec:null,activo:true});
+    const id=nid();DB.usuarios.push({id,nombre:f.nombre.trim(),email:f.email.trim().toLowerCase(),rol:f.rol,sp:!!f.sp,idioma:'ca',reservas:f.reservas!==false,planificador:f.planificador!==false,computador:f.computador!==false,aviones:f.reservas!==false?f.avs.slice():[],licencia_caduca:f.lic||null,medico_caduca:f.med||null,recencia_meses:f.rec?+f.rec:null,activo:true});
     f.sueltos.forEach(a=>DB.suelto.push([id,a]));
     if(f.bono&&f.reservas!==false){const [ba,bh]=String(f.bono).split(':').map(Number),fb=f.bonoFecha||today(),mant=bh===6&&conMant(ba);const b={id:nid(),usuario_id:id,avion_id:ba,minutos:bh*60,fecha:fb,tipo:mant?'mantenimiento':'adicional',nota:(mant?'Paquete mantenimiento ':'Paquete de ')+bh+' h'};if(mant)b.caduca=cadMant(fb);DB.bonos.push(b)}
     S.modal=null;S.sel=id;render();const em=f.email.trim().toLowerCase(),nom=f.nombre.trim();
