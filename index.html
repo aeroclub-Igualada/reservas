@@ -1170,7 +1170,7 @@ function nuevaReserva(){
   const u=me();const d=S.view==='calendario'&&S.day>=today()?S.day:today();
   const mis=avionesPara(u.id);if(!mis.length)return toast('No tienes ningún avión asignado. Habla con un administrador.');
   const av=(mis.find(a=>saldo(u.id,a.id)>0&&esSuelto(u.id,a.id))||mis.find(a=>saldo(u.id,a.id)>0)||mis[0]).id;
-  S.form={kind:'reserva',avion:av,fecha:d,desde:'10:00',hasta:'12:00',sp:'',excluir:null,paso:esMovil()?1:0};
+  S.form={kind:'reserva',avion:av,fecha:d,desde:'10:00',hasta:'12:00',sp:'',excluir:null,paso:1};
   S.modal={kind:'reserva'};render();
 }
 const act={
@@ -1221,7 +1221,7 @@ wkdia:e=>{if(S.modo==='admin')return;S.day=e.dataset.v;S.rv='dia';S.view='calend
     u.nombre=n;u.licencia_num=(f.licencia_num||'').trim()||null;u.licencia_caduca=f.lic||null;u.medico_caduca=f.med||null;save();S.perfil=null;toast('Datos guardados.')},
   'cambiar-clave':async()=>{const em=(S.email||me().email||'').toLowerCase();try{await API.resetPassword(em)}catch(e){}toast('Te hemos enviado un correo a '+em+' para cambiar la contraseña. Mira también en spam.')},
   'editar-reserva':e=>{const r=DB.reservas.find(x=>x.id===+e.dataset.id);if(!r)return;if(r.usuario_id!==S.user&&!isAdmin())return;
-    S.form={kind:'reserva',editar:r.id,usuario:r.usuario_id,avion:r.avion_id,fecha:r.inicio.slice(0,10),desde:r.inicio.slice(11),hasta:r.fin.slice(11),sp:r.safety_pilot_id?String(r.safety_pilot_id):'',excluir:null,paso:esMovil()?2:0};S.modal={kind:'reserva'};S.confirm=null;render()},
+    S.form={kind:'reserva',editar:r.id,usuario:r.usuario_id,avion:r.avion_id,fecha:r.inicio.slice(0,10),desde:r.inicio.slice(11),hasta:r.fin.slice(11),sp:r.safety_pilot_id?String(r.safety_pilot_id):'',excluir:null,paso:2};S.modal={kind:'reserva'};S.confirm=null;render()},
   'borrar-reserva':e=>{const id=+e.dataset.id;if(!isAdmin())return;if(S.confirm!=='d'+id){S.confirm='d'+id;return render()}S.confirm=null;DB.reservas=DB.reservas.filter(r=>r.id!==id);save();S.modal=null;S.form=null;toast('Reserva eliminada')},
   'cambiar-sp':e=>{const r=DB.reservas.find(r=>r.id===+e.dataset.id);S.form={kind:'reserva',avion:r.avion_id,fecha:r.inicio.slice(0,10),desde:r.inicio.slice(11),hasta:r.fin.slice(11),sp:'',excluir:r.id};S.modal={kind:'reserva'};render()},
   'sp-ok':e=>{const r=DB.reservas.find(r=>r.id===+e.dataset.id);r.sp_estado='aceptado';save();toast('Aceptado. '+nombre(r.usuario_id)+' recibiría la confirmación.')},
