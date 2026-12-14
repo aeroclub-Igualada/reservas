@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hangar Aeroclub · Reservas</title>
+<title>Reservas · Aeroclub</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d2236">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Hangar">
+<meta name="apple-mobile-web-app-title" content="AeroClub">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Share+Tech+Mono&display=swap">
 <style>
 :root{
@@ -147,7 +147,19 @@ tr.off td{opacity:.5;text-decoration:line-through}
 .pick:disabled{cursor:default;opacity:.6}
 .pick i{font-style:normal;font-size:.66rem;font-weight:600;margin-top:3px}
 textarea{min-height:70px}
-.parte{flex-wrap:wrap;row-gap:8px}.parte button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;white-space:nowrap}@media(max-width:480px){.parte button{gap:5px;padding-left:4px;padding-right:4px}}.parte button svg{width:16px;height:16px;flex:none}.parte .brk{flex-basis:100%;height:0;margin:0;padding:0;border:0}@media(min-width:760px){.parte .brk{display:none}}</style>
+.parte{flex-wrap:wrap;row-gap:8px}.parte button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;white-space:nowrap}@media(max-width:480px){.parte button{gap:5px;padding-left:4px;padding-right:4px}}.parte button svg{width:16px;height:16px;flex:none}.parte .brk{flex-basis:100%;height:0;margin:0;padding:0;border:0}@media(min-width:760px){.parte .brk{display:none}}/* movil: aviones en lista compacta para que se vea el resto del formulario */
+@media(max-width:600px){
+.picker{grid-template-columns:1fr;gap:6px}
+.pick{grid-template-columns:76px 1fr 26px;align-items:center;text-align:left;border-width:1.5px;border-radius:12px;min-height:58px}
+.pick img,.pick>span:first-child[style]{width:76px;height:58px;aspect-ratio:auto;font-size:.7rem}
+.pick>span:not([style]){padding:6px 10px;gap:0}
+.pick b{font-size:1.05rem}
+.pick small{font-size:.72rem}
+.pick i{margin-top:1px}
+.pick::after{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--line);justify-self:center;box-sizing:border-box}
+.pick.on::after{border:6px solid var(--accent)}
+}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -674,8 +686,13 @@ function vCalendario(){
   h+=`<div class="card"><span class="lbl">Reservas del día</span>${lista.length?lista.map(r=>`<div class="line"><span>${r.inicio.slice(11)}–${r.fin.slice(11)} · <b>${A(r.avion_id).matricula}</b></span><span class="sm">${esc(quienRes(r))}${r.safety_pilot_id?` · SP ${esc(nombre(r.safety_pilot_id))}${r.sp_estado!=='aceptado'?' ('+r.sp_estado+')':''}`:''}${hechaTxt(r)}${(r.usuario_id===u.id||isAdmin())&&r.fin>=today()+'T00:00'?`<button class="btn sm ghost" style="margin-top:4px" data-act="editar-reserva" data-id="${r.id}">Modificar</button>`:''}</span></div>`).join(''):'<p class="sm" style="margin-top:6px">Sin reservas.</p>'}</div>`;
   return h;
 }
+const esMovil=()=>{try{return matchMedia('(max-width:600px)').matches}catch(e){return false}};
 function formReserva(){
   const f=S.form,u=f.usuario?U(f.usuario):me(),a=A(+f.avion),ex=f.excluir||f.editar||null;
+  if(f.paso===1)return `<h3>${f.editar?'Modificar reserva':'Nueva reserva'}</h3>${f.editar&&u.id!==S.user?`<div class="msg info">Reserva de <b>${esc(u.nombre)}</b>.</div>`:''}
+  <div><span class="lbl">Paso 1 de 2</span><div style="font-weight:600;margin-top:2px">Toca el avión que quieres reservar</div></div>
+  ${picker(null,u.id,false)}
+  <button class="btn ghost" data-act="${f.editar?'paso2':'cerrar'}">${f.editar?'Volver':'Cancelar'}</button>`;
   const ini=f.fecha+'T'+f.desde,fin=f.fecha+'T'+f.hasta;
   const nSP=necesitaSP(u.id,a.id)||!!f.forzarSP;
   let err='';if(f.hasta<=f.desde)err='La hora de fin debe ser posterior a la de inicio.';else err=conflictoAvion(a.id,ini,fin,ex);
@@ -687,7 +704,7 @@ function formReserva(){
   const horas=[];for(let m=7*60;m<=21*60;m+=60)horas.push(min2hm(m));
   const ok=!err&&(!nSP||f.sp);
   return `<h3>${f.excluir?'Elegir otro safety pilot':f.editar?'Modificar reserva':'Nueva reserva'}</h3>${f.editar&&u.id!==S.user?`<div class="msg info">Reserva de <b>${esc(u.nombre)}</b>.</div>`:''}
-  <div class="field"><label>Avión</label>${picker(a.id,u.id,!!f.excluir)}</div>
+  ${f.paso===2?`<div class="card" style="display:flex;gap:12px;align-items:center;padding:8px;border-color:var(--accent);box-shadow:none">${fotoDe(a)?`<img src="${fotoDe(a)}" alt="" style="width:84px;aspect-ratio:4/3;object-fit:cover;border-radius:8px">`:''}<div style="flex:1;min-width:0"><span class="lbl">Paso 2 de 2</span><div><b style="font:700 1.3rem var(--f-disp)">${a.matricula}</b></div><span class="sm">${esc(a.modelo)}</span></div><button class="btn sm ghost" data-act="cambiar-avion">Cambiar</button></div>`:`<div class="field"><label>Avión</label>${picker(a.id,u.id,!!f.excluir)}</div>`}
   <div class="field"><label>Día</label><input type="date" data-f="fecha" value="${f.fecha}" min="${today()}" ${f.excluir?'disabled':''}></div>
   <div class="two"><div class="field"><label>Desde</label><select data-f="desde" ${f.excluir?'disabled':''}>${horas.map(x=>`<option ${x===f.desde?'selected':''}>${x}</option>`).join('')}</select></div>
   <div class="field"><label>Hasta</label><select data-f="hasta" ${f.excluir?'disabled':''}>${horas.map(x=>`<option ${x===f.hasta?'selected':''}>${x}</option>`).join('')}</select></div></div>
@@ -1153,7 +1170,7 @@ function nuevaReserva(){
   const u=me();const d=S.view==='calendario'&&S.day>=today()?S.day:today();
   const mis=avionesPara(u.id);if(!mis.length)return toast('No tienes ningún avión asignado. Habla con un administrador.');
   const av=(mis.find(a=>saldo(u.id,a.id)>0&&esSuelto(u.id,a.id))||mis.find(a=>saldo(u.id,a.id)>0)||mis[0]).id;
-  S.form={kind:'reserva',avion:av,fecha:d,desde:'10:00',hasta:'12:00',sp:'',excluir:null};
+  S.form={kind:'reserva',avion:av,fecha:d,desde:'10:00',hasta:'12:00',sp:'',excluir:null,paso:esMovil()?1:0};
   S.modal={kind:'reserva'};render();
 }
 const act={
@@ -1204,19 +1221,20 @@ wkdia:e=>{if(S.modo==='admin')return;S.day=e.dataset.v;S.rv='dia';S.view='calend
     u.nombre=n;u.licencia_num=(f.licencia_num||'').trim()||null;u.licencia_caduca=f.lic||null;u.medico_caduca=f.med||null;save();S.perfil=null;toast('Datos guardados.')},
   'cambiar-clave':async()=>{const em=(S.email||me().email||'').toLowerCase();try{await API.resetPassword(em)}catch(e){}toast('Te hemos enviado un correo a '+em+' para cambiar la contraseña. Mira también en spam.')},
   'editar-reserva':e=>{const r=DB.reservas.find(x=>x.id===+e.dataset.id);if(!r)return;if(r.usuario_id!==S.user&&!isAdmin())return;
-    S.form={kind:'reserva',editar:r.id,usuario:r.usuario_id,avion:r.avion_id,fecha:r.inicio.slice(0,10),desde:r.inicio.slice(11),hasta:r.fin.slice(11),sp:r.safety_pilot_id?String(r.safety_pilot_id):'',excluir:null};S.modal={kind:'reserva'};S.confirm=null;render()},
+    S.form={kind:'reserva',editar:r.id,usuario:r.usuario_id,avion:r.avion_id,fecha:r.inicio.slice(0,10),desde:r.inicio.slice(11),hasta:r.fin.slice(11),sp:r.safety_pilot_id?String(r.safety_pilot_id):'',excluir:null,paso:esMovil()?2:0};S.modal={kind:'reserva'};S.confirm=null;render()},
   'borrar-reserva':e=>{const id=+e.dataset.id;if(!isAdmin())return;if(S.confirm!=='d'+id){S.confirm='d'+id;return render()}S.confirm=null;DB.reservas=DB.reservas.filter(r=>r.id!==id);save();S.modal=null;S.form=null;toast('Reserva eliminada')},
   'cambiar-sp':e=>{const r=DB.reservas.find(r=>r.id===+e.dataset.id);S.form={kind:'reserva',avion:r.avion_id,fecha:r.inicio.slice(0,10),desde:r.inicio.slice(11),hasta:r.fin.slice(11),sp:'',excluir:r.id};S.modal={kind:'reserva'};render()},
   'sp-ok':e=>{const r=DB.reservas.find(r=>r.id===+e.dataset.id);r.sp_estado='aceptado';save();toast('Aceptado. '+nombre(r.usuario_id)+' recibiría la confirmación.')},
   'sp-no':e=>{const r=DB.reservas.find(r=>r.id===+e.dataset.id);r.sp_estado='rechazado';save();toast('Rechazado. '+nombre(r.usuario_id)+' tendrá que elegir otro safety pilot.')},
   tipo:e=>{S.form.tipo=e.dataset.v;render()},
-  'pick-avion':e=>{const id=+e.dataset.id;if(S.form.avion==id)return;S.form.avion=id;
+  'pick-avion':e=>{const id=+e.dataset.id;if(S.form.kind==='reserva'&&S.form.paso===1){if(S.form.avion!=id){S.form.avion=id;S.form.sp=''}S.form.paso=2;render();const m=document.querySelector('.modal>div');if(m)m.scrollTop=0;return}if(S.form.avion==id)return;S.form.avion=id;
     if(S.form.kind==='vuelo'){const f=S.form;f.editSalida=false;f.llegada='';f.salidaTxt='';
       const r=reservasActivas().find(r=>r.usuario_id===+f.piloto&&r.avion_id===id&&r.inicio.slice(0,10)===today());
       f.reserva=r?r.id:null;if(r&&r.safety_pilot_id&&r.sp_estado==='aceptado')f.sp=r.safety_pilot_id;if(r)f.hora=r.inicio.slice(11);
       window.scrollTo(0,0)}
     else S.form.sp='';render()},
-  'cambiar-avion':()=>{S.form.avion=null;render()},
+  'cambiar-avion':()=>{if(S.form.kind==='reserva'){S.form.paso=1;render();const m=document.querySelector('.modal>div');if(m)m.scrollTop=0;return}S.form.avion=null;render()},
+  paso2:()=>{S.form.paso=2;render()},
   acomp:e=>{S.form.acomp=e.dataset.v;render()},
   dmi:e=>{S.form.dmi=e.dataset.v;render()},
   'salida-edit':()=>{S.form.editSalida=true;render()},
